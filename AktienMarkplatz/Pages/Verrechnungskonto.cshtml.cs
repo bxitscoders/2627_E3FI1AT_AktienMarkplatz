@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using AktienMarkplatz.Classes;
-using AktienMarkplatz.Data;
+using AktienMarkplatz.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -11,11 +11,12 @@ namespace AktienMarkplatz.Pages
     [Authorize]
     public class VerrechnungskontoModel : PageModel
     {
-        private readonly ApplicationDbContext _db;
+        private readonly IDepotService _depot;
 
-        public VerrechnungskontoModel(ApplicationDbContext db)
+        // Die Seite kennt nur das Interface, die Klasse dahinter wird in Program.cs festgelegt.
+        public VerrechnungskontoModel(IDepotService depot)
         {
-            _db = db;
+            _depot = depot;
         }
 
         public decimal Kontostand { get; private set; }
@@ -29,17 +30,17 @@ namespace AktienMarkplatz.Pages
 
         public async Task OnGetAsync()
         {
-            Verrechnungskonto konto = await Verrechnungskonto.LadenAsync(_db, User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            Verrechnungskonto konto = await _depot.KontoLadenAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             Kontostand = konto.Kontostand;
         }
 
         public async Task<IActionResult> OnPostEinzahlenAsync()
         {
-            Verrechnungskonto konto = await Verrechnungskonto.LadenAsync(_db, User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            Verrechnungskonto konto = await _depot.KontoLadenAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
             if (konto.Einzahlen(Betrag))
             {
-                await konto.SaveAsync(_db);
+                await _depot.KontoSpeichernAsync(konto);
                 Meldung = $"{Betrag:C} wurden eingezahlt.";
             }
             else
