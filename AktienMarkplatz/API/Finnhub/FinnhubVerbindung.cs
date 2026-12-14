@@ -5,12 +5,13 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using AktienMarkplatz.Classes;
+using Microsoft.Extensions.Configuration;
 
 namespace AktienMarkplatz.API.Finnhub
 {
     // Verbindung zur Finnhub-API (finnhub.io). Liefert Aktiensuche und Kurse.
     // Kostenloser Tarif: 60 Anfragen pro Minute.
-    public class FinnhubVerbindung : ApiVerbindung
+    public class FinnhubVerbindung : ApiVerbindung, IAktienDatenService
     {
         private const string BasisUrl = "https://finnhub.io/api/v1";
 
@@ -19,7 +20,9 @@ namespace AktienMarkplatz.API.Finnhub
         private static readonly ConcurrentDictionary<string, (Aktie Aktie, DateTime GeladenAm)> _aktienCache = new();
         private static readonly TimeSpan _cacheDauer = TimeSpan.FromMinutes(10);
 
-        public FinnhubVerbindung(string apiKey) : base(apiKey)
+        // Den API-Key liest die Klasse selbst aus appsettings.json ("FinnhubApi:ApiKey").
+        public FinnhubVerbindung(IConfiguration configuration)
+            : base(configuration["FinnhubApi:ApiKey"] ?? string.Empty)
         {
         }
 
