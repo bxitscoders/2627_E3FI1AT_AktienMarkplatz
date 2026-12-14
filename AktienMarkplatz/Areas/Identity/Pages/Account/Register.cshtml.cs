@@ -75,19 +75,19 @@ namespace AktienMarkplatz.Areas.Identity.Pages.Account
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [EmailAddress]
-            [Display(Name = "Email")]
+            [Required(ErrorMessage = "Bitte gib deine E-Mail-Adresse ein.")]
+            [EmailAddress(ErrorMessage = "Bitte gib eine gültige E-Mail-Adresse ein.")]
+            [Display(Name = "E-Mail")]
             public string Email { get; set; }
 
             /// <summary>
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+            [Required(ErrorMessage = "Bitte gib ein Passwort ein.")]
+            [StringLength(100, ErrorMessage = "Das {0} muss zwischen {2} und {1} Zeichen lang sein.", MinimumLength = 6)]
             [DataType(DataType.Password)]
-            [Display(Name = "Password")]
+            [Display(Name = "Passwort")]
             public string Password { get; set; }
 
             /// <summary>
@@ -95,8 +95,8 @@ namespace AktienMarkplatz.Areas.Identity.Pages.Account
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
             [DataType(DataType.Password)]
-            [Display(Name = "Confirm password")]
-            [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+            [Display(Name = "Passwort bestätigen")]
+            [Compare("Password", ErrorMessage = "Die Passwörter stimmen nicht überein.")]
             public string ConfirmPassword { get; set; }
         }
 
@@ -148,12 +148,30 @@ namespace AktienMarkplatz.Areas.Identity.Pages.Account
                 }
                 foreach (var error in result.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    ModelState.AddModelError(string.Empty, FehlerAufDeutsch(error));
                 }
             }
 
             // If we got this far, something failed, redisplay form
             return Page();
+        }
+
+        // Identity liefert die Fehlertexte nur auf Englisch, daher die haeufigsten hier uebersetzen.
+        private string FehlerAufDeutsch(IdentityError error)
+        {
+            switch (error.Code)
+            {
+                case "DuplicateUserName":
+                case "DuplicateEmail":
+                    return "Diese E-Mail-Adresse ist bereits registriert.";
+                case "InvalidEmail":
+                case "InvalidUserName":
+                    return "Diese E-Mail-Adresse ist ungültig.";
+                case "PasswordTooShort":
+                    return "Das Passwort ist zu kurz.";
+                default:
+                    return error.Description;
+            }
         }
 
         private ApplicationUser CreateUser()
