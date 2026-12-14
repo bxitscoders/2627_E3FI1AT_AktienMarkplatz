@@ -4,13 +4,14 @@ using System.Globalization;
 using System.Net;
 using System.Threading.Tasks;
 using AktienMarkplatz.Classes;
+using Microsoft.Extensions.Configuration;
 
 namespace AktienMarkplatz.API.Massive
 {
     // Verbindung zur massive.com-API. Liefert die News und den Kursverlauf von Aktien.
     // Suche und aktuelle Kurse laufen ueber Finnhub (siehe FinnhubVerbindung).
     // Kostenloser Tarif: 5 Anfragen pro Minute.
-    public class MassiveVerbindung : ApiVerbindung
+    public class MassiveVerbindung : ApiVerbindung, IMarktDatenService
     {
         private const string BasisUrl = "https://api.massive.com";
 
@@ -19,7 +20,9 @@ namespace AktienMarkplatz.API.Massive
         private static readonly ConcurrentDictionary<string, (Kursverlauf Verlauf, DateTime GeladenAm)> _verlaufCache = new();
         private static readonly TimeSpan _cacheDauer = TimeSpan.FromMinutes(10);
 
-        public MassiveVerbindung(string apiKey) : base(apiKey)
+        // Den API-Key liest die Klasse selbst aus appsettings.json ("MassiveApi:ApiKey").
+        public MassiveVerbindung(IConfiguration configuration)
+            : base(configuration["MassiveApi:ApiKey"] ?? string.Empty)
         {
         }
 

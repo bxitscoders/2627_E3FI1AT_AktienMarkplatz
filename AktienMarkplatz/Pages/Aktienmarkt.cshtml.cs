@@ -1,7 +1,6 @@
 using System.Linq;
 using System.Threading.Tasks;
-using AktienMarkplatz.API.Finnhub;
-using AktienMarkplatz.API.Massive;
+using AktienMarkplatz.API;
 using AktienMarkplatz.Classes;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -20,16 +19,15 @@ namespace AktienMarkplatz.Pages
             ("NVDA", "NVIDIA Corp."),
         };
 
-        private readonly FinnhubVerbindung _finnhub;
-        private readonly MassiveVerbindung _massive;
+        private readonly IAktienDatenService _aktienDaten;
+        private readonly IMarktDatenService _marktDaten;
 
-        public AktienmarktModel(IConfiguration configuration)
+        // Die Seite kennt nur die Interfaces. Welche Klasse dahinter steckt
+        // (FinnhubVerbindung, MassiveVerbindung), wird in Program.cs festgelegt.
+        public AktienmarktModel(IAktienDatenService aktienDaten, IMarktDatenService marktDaten)
         {
-            string finnhubApiKey = configuration["FinnhubApi:ApiKey"] ?? string.Empty;
-            _finnhub = new FinnhubVerbindung(finnhubApiKey);
-
-            string massiveApiKey = configuration["MassiveApi:ApiKey"] ?? string.Empty;
-            _massive = new MassiveVerbindung(massiveApiKey);
+            _aktienDaten = aktienDaten;
+            _marktDaten = marktDaten;
         }
 
         // Die gesuchte Aktie, null wenn nichts gefunden wurde.
@@ -48,11 +46,11 @@ namespace AktienMarkplatz.Pages
 
             if (!string.IsNullOrWhiteSpace(symbol))
             {
-                GefundeneAktie = await _finnhub.AktieSuchen(symbol);
+                GefundeneAktie = await _aktienDaten.AktieSuchen(symbol);
 
                 if (GefundeneAktie is not null)
                 {
-                    Verlauf = await _massive.KursverlaufLaden(GefundeneAktie.Symbol, zeitraum);
+                    Verlauf = await _marktDaten.KursverlaufLaden(GefundeneAktie.Symbol, zeitraum);
                 }
 
                 // Bei einer Suche wird nur das Ergebnis gezeigt, die Beispielaktien nicht.
@@ -60,7 +58,7 @@ namespace AktienMarkplatz.Pages
             }
 
             Aktie[] geladeneAktien = await Task.WhenAll(
-                BeispielAktien.Select(beispiel => _finnhub.AktieLaden(beispiel.Ticker, beispiel.Name)));
+                BeispielAktien.Select(beispiel => _aktienDaten.AktieLaden(beispiel.Ticker, beispiel.Name)));
 
             foreach (Aktie aktie in geladeneAktien)
             {

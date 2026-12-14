@@ -1,4 +1,7 @@
 using System.Globalization;
+using AktienMarkplatz.API;
+using AktienMarkplatz.API.Finnhub;
+using AktienMarkplatz.API.Massive;
 using AktienMarkplatz.Data;
 using AktienMarkplatz.Models;
 using AktienMarkplatz.Services;
@@ -44,6 +47,12 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddSingleton<IEmailSender, EmailSender>();
+
+// Interface -> Klasse: Die Seiten bekommen ueber den Konstruktor nur das Interface.
+// Soll eine andere API genutzt werden, wird nur diese Zeile geaendert.
+builder.Services.AddScoped<IAktienDatenService, FinnhubVerbindung>();
+builder.Services.AddScoped<IMarktDatenService, MassiveVerbindung>();
+builder.Services.AddScoped<IDepotService, DepotService>();
 
 var app = builder.Build();
 

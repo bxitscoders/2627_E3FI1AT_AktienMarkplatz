@@ -282,6 +282,86 @@ td.veraenderung--verlust {
   gap: 0.625rem;
 }
 
+/*
+  Login- und Registrierungsseite (Areas/Identity). Steht hier statt in
+  scoped CSS, weil beide Seiten dieselben Klassen nutzen und das <form>
+  kein CSS-Isolation-Attribut bekommt (siehe .suche__form).
+*/
+.anmeldung {
+  max-width: 400px;
+  margin: 2rem auto 0;
+}
+
+.anmeldung__titel {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.25rem;
+  color: var(--ink);
+}
+
+.anmeldung__text {
+  color: var(--ink-muted);
+  margin: 0 0 1.5rem;
+}
+
+.anmeldung .feld__eingabe {
+  background: var(--bg);
+}
+
+.anmeldung__merken {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.anmeldung__merken input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--akzent);
+}
+
+.anmeldung__button {
+  width: 100%;
+}
+
+.anmeldung__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.feld__fehler {
+  font-size: 0.8125rem;
+  color: var(--loss);
+}
+
+/* Die Zusammenfassung ist leer, bis ein Fehler auftritt (Klasse vom Validation-Tag-Helper). */
+.anmeldung__fehler.validation-summary-errors {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-s);
+  background: var(--loss-tint);
+  color: var(--loss);
+  font-size: 0.875rem;
+}
+
+.anmeldung__fehler ul {
+  margin: 0;
+  padding-left: 1rem;
+}
+
+.anmeldung__fehler.validation-summary-valid {
+  display: none;
+}
+
 @media (max-width: 520px) {
   .suche__form {
     flex-direction: column;
