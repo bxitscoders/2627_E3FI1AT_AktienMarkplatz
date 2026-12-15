@@ -110,8 +110,10 @@ namespace AktienMarkplatz.Pages
             }
             else if (await _depot.KaufenAsync(UserId, aktie, anzahl))
             {
+                // konto ist dasselbe Objekt, das der DepotService geaendert hat (gleicher DbContext),
+                // der Kontostand ist hier also schon der neue.
                 Meldung = $"{anzahl} × {aktie.Symbol} für {gesamt:N2} $ gekauft. " +
-                          $"Neuer Kontostand: {konto.Kontostand - gesamt:N2} $.";
+                          $"Neuer Kontostand: {konto.Kontostand:N2} $.";
             }
             else
             {
@@ -119,6 +121,41 @@ namespace AktienMarkplatz.Pages
             }
 
             // Redirect, damit ein Neuladen der Seite nicht nochmal kauft.
+            return RedirectToPage(new { symbol = ticker });
+        }
+
+        // Verkauft Aktien. Wie beim Kaufen wird der Kurs neu geladen und nicht aus dem Formular genommen.
+        public async Task<IActionResult> OnPostVerkaufenAsync(string ticker, string name, int anzahl)
+        {
+            Aktie aktie = await _aktienDaten.AktieLaden(ticker, name);
+            Verrechnungskonto konto = await _depot.KontoLadenAsync(UserId);
+            Depot depot = await _depot.DepotLadenAsync(UserId);
+            int imDepot = depot.PositionSuchen(aktie.Symbol)?.Anzahl ?? 0;
+            decimal erloes = anzahl * (decimal)aktie.AktuellerKurs;
+
+            if (anzahl <= 0)
+            {
+                Meldung = "Bitte eine Anzahl größer als 0 eingeben.";
+            }
+            else if (aktie.AktuellerKurs <= 0)
+            {
+                Meldung = "Für diese Aktie gibt es gerade keinen Kurs. Bitte später erneut versuchen.";
+            }
+            else if (anzahl > imDepot)
+            {
+                Meldung = $"Du besitzt nur {imDepot} × {aktie.Symbol}.";
+            }
+            else if (await _depot.VerkaufenAsync(UserId, aktie, anzahl))
+            {
+                Meldung = $"{anzahl} × {aktie.Symbol} für {erloes:N2} $ verkauft. " +
+                          $"Neuer Kontostand: {konto.Kontostand:N2} $.";
+            }
+            else
+            {
+                Meldung = "Verkauf nicht möglich. Bitte erneut versuchen.";
+            }
+
+            // Redirect, damit ein Neuladen der Seite nicht nochmal verkauft.
             return RedirectToPage(new { symbol = ticker });
         }
     }
