@@ -1,21 +1,22 @@
 :root {
-  --bg: #ffffff;
-  --panel: #f4f5f7;
-  --ink: #14161a;
-  --ink-muted: #667085;
-  --akzent: #2f6fed;
-  --akzent-tief: #1c4bb8;
-  --akzent-tint: rgba(47, 111, 237, 0.12);
-  --line: #e3e5ea;
-  --gain: #0a8a52;
-  --gain-tint: rgba(10, 138, 82, 0.12);
-  --loss: #d64545;
-  --loss-tint: rgba(214, 69, 69, 0.12);
-  --radius-s: 8px;
-  --content-width: 760px;
-  --header-width: 1280px;
-  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --bg: #ffffff;
+    --panel: #f4f5f7;
+    --ink: #14161a;
+    --ink-muted: #667085;
+    --akzent: #2f6fed;
+    --akzent-tief: #1c4bb8;
+    --akzent-tint: rgba(47, 111, 237, 0.12);
+    --line: #e3e5ea;
+    --gain: #0a8a52;
+    --gain-tint: rgba(10, 138, 82, 0.12);
+    --loss: #d64545;
+    --loss-lighter: #b93838;
+    --loss-tint: rgba(214, 69, 69, 0.12);
+    --radius-s: 8px;
+    --content-width: 760px;
+    --header-width: 1280px;
+    --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
 * {
@@ -125,23 +126,6 @@ a:hover {
   padding: 2rem 1.5rem 4rem;
 }
 
-/* Fuss */
-
-.fuss {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
-  color: var(--ink-muted);
-  font-size: 0.875rem;
-}
-
-.fuss a {
-  color: var(--ink-muted);
-}
-
 /* Gemeinsame Bausteine fuer Daten-Tabellen (Aktienmarkt, Portfolio) */
 
 .tabelle {
@@ -210,6 +194,15 @@ td.veraenderung--verlust {
 .btn--primaer {
   background: var(--akzent);
   color: #ffffff;
+}
+
+.btn--sekundaer-red {
+    background: var(--loss);
+    color: #ffffff;
+}
+
+btn--sekundaer-red:hover {
+    background: var(--lo);
 }
 
 .btn--primaer:hover {

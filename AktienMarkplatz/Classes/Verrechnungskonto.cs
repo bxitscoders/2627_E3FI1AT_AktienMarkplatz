@@ -22,11 +22,17 @@ namespace AktienMarkplatz.Classes
             return true;
         }
 
+        // Prueft, ob genug Geld fuer den Betrag auf dem Konto ist.
+        public bool ReichtFuer(decimal betrag)
+        {
+            return Kontostand >= betrag;
+        }
+
         // Geld vom Konto. Gibt false zurueck, wenn der Betrag ungueltig ist oder das Konto ins Minus ginge.
         public bool Auszahlen(decimal betrag)
         {
             if (betrag <= 0) return false;
-            if (Kontostand < betrag) return false;
+            if (!ReichtFuer(betrag)) return false;
             Kontostand -= betrag;
             return true;
         }

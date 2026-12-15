@@ -17,6 +17,80 @@ namespace AktienMarkplatz.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
 
+            modelBuilder.Entity("AktienMarkplatz.Classes.Position", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Anzahl")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("DurchschnittlicherKaufpreis")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Positionen");
+                });
+
+            modelBuilder.Entity("AktienMarkplatz.Classes.Transaktion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Anzahl")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Datum")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PreisPro")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Transaktionen");
+
+                    b.HasDiscriminator<string>("Discriminator").HasValue("Transaktion");
+
+                    b.UseTphMappingStrategy();
+                });
+
             modelBuilder.Entity("AktienMarkplatz.Classes.Verrechnungskonto", b =>
                 {
                     b.Property<int>("Id")
@@ -177,9 +251,11 @@ namespace AktienMarkplatz.Migrations
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
                     b.Property<string>("LoginProvider")
+                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProviderKey")
+                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProviderDisplayName")
@@ -217,9 +293,11 @@ namespace AktienMarkplatz.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("LoginProvider")
+                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
+                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Value")
@@ -228,6 +306,38 @@ namespace AktienMarkplatz.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("AktienMarkplatz.Classes.Kauftransaktion", b =>
+                {
+                    b.HasBaseType("AktienMarkplatz.Classes.Transaktion");
+
+                    b.HasDiscriminator().HasValue("Kauftransaktion");
+                });
+
+            modelBuilder.Entity("AktienMarkplatz.Classes.Verkaufstransaktion", b =>
+                {
+                    b.HasBaseType("AktienMarkplatz.Classes.Transaktion");
+
+                    b.HasDiscriminator().HasValue("Verkaufstransaktion");
+                });
+
+            modelBuilder.Entity("AktienMarkplatz.Classes.Position", b =>
+                {
+                    b.HasOne("AktienMarkplatz.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AktienMarkplatz.Classes.Transaktion", b =>
+                {
+                    b.HasOne("AktienMarkplatz.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("AktienMarkplatz.Classes.Verrechnungskonto", b =>

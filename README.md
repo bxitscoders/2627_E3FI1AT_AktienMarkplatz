@@ -100,6 +100,8 @@ Zum Ansehen der Tabellen eignet sich z. B. [DB Browser for SQLite](https://sqlit
 |---|---|
 | `AspNetUsers`, `AspNetRoles`, `AspNetUserRoles` | Benutzer und Rollen (ASP.NET Identity, Passwörter gehasht) |
 | `Verrechnungskonten` | Geldkonto je Benutzer (1:1 zum Benutzer) |
+| `Positionen` | Aktien im Depot je Benutzer (Anzahl, Durchschnittspreis) |
+| `Transaktionen` | Verlauf aller Käufe und Verkäufe |
 
 ---
 
@@ -112,8 +114,9 @@ Zum Ansehen der Tabellen eignet sich z. B. [DB Browser for SQLite](https://sqlit
 | Aktienmarkt | Übersicht großer Aktien, Suche nach Name oder Ticker, aktueller Kurs | fertig |
 | Kursverlauf | Diagramm für 1 Woche, 1 Monat, 6 Monate, 1 Jahr | fertig |
 | News | Aktuelle Börsen-News, sortierbar nach Datum | fertig |
-| Verrechnungskonto | Kontostand anzeigen, Geld einzahlen | fertig |
-| Kaufen / Verkaufen | Aktien kaufen und verkaufen über das Verrechnungskonto | in Arbeit |
+| Verrechnungskonto | Kontostand anzeigen, Geld einzahlen (Währung: US-Dollar) | fertig |
+| Kaufen | Aktien zum aktuellen Kurs kaufen, bezahlt vom Verrechnungskonto | fertig |
+| Verkaufen | Logik fertig (`Depot.Verkaufen`), Button fehlt noch | in Arbeit |
 | Portfolio | Eigene Positionen und Depotwert anzeigen | in Arbeit |
 | Einstellungen | Benutzerdaten ändern | in Arbeit |
 

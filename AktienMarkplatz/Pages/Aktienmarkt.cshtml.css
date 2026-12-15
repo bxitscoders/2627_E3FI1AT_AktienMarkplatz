@@ -123,3 +123,43 @@
     transition: none;
   }
 }
+
+/* Kaufen */
+
+.kauf {
+  padding: 1.25rem 0 1.5rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.5rem;
+}
+
+.kauf__titel {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+}
+
+.kauf__info {
+  margin: 0 0 1rem;
+  color: var(--ink-muted);
+}
+
+.kauf__form {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  max-width: 280px;
+}
+
+.kauf__form .feld {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.kauf__form .btn {
+  margin-top: 1.75rem;
+}
+
+.kauf__titel--verkauf {
+  margin-top: 1.5rem;
+}
