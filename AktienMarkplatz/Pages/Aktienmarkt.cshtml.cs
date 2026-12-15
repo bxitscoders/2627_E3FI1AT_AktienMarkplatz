@@ -43,7 +43,8 @@ namespace AktienMarkplatz.Pages
 
         public string Symbol { get; set; } = string.Empty;
 
-        public Boerse Boerse { get; private set; } = new();
+        // Die Beispielaktien mit aktuellem Kurs, fuer die Tabelle "Aktienprodukte".
+        public Aktie[] BeispielAktienKurse { get; private set; } = [];
 
         // Fuer den Kaufbereich: verfuegbares Geld und wie viele Stueck der Benutzer schon besitzt.
         public decimal Kontostand { get; private set; }
@@ -76,13 +77,8 @@ namespace AktienMarkplatz.Pages
                 return;
             }
 
-            Aktie[] geladeneAktien = await Task.WhenAll(
+            BeispielAktienKurse = await Task.WhenAll(
                 BeispielAktien.Select(beispiel => _aktienDaten.AktieLaden(beispiel.Ticker, beispiel.Name)));
-
-            foreach (Aktie aktie in geladeneAktien)
-            {
-                Boerse.Hinzufuegen(aktie);
-            }
         }
 
         // Kauft Aktien. Der Kurs wird hier neu geladen und nicht aus dem Formular genommen,

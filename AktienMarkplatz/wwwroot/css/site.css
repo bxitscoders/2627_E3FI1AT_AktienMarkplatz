@@ -126,23 +126,6 @@ a:hover {
   padding: 2rem 1.5rem 4rem;
 }
 
-/* Fuss */
-
-.fuss {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
-  color: var(--ink-muted);
-  font-size: 0.875rem;
-}
-
-.fuss a {
-  color: var(--ink-muted);
-}
-
 /* Gemeinsame Bausteine fuer Daten-Tabellen (Aktienmarkt, Portfolio) */
 
 .tabelle {
