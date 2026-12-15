@@ -28,7 +28,7 @@
                 <a class="@NavKlasse("/Aktienmarkt")" asp-area="" asp-page="/Aktienmarkt">Aktienmarkt</a>
                 <a class="@NavKlasse("/Verrechnungskonto")" asp-area="" asp-page="/Verrechnungskonto">Verrechnungskonto</a>
                 <a class="@NavKlasse("/News")" asp-area="" asp-page="/News">News</a>
-                <a class="@NavKlasse("/Login")" asp-area="" asp-page="/Login">Login</a>
+                <a class="@NavKlasse("/Account/Login")" asp-area="Identity" asp-page="/Account/Login">Login</a>
             </nav>
         </div>
     </header>
@@ -36,11 +36,6 @@
     <main class="inhalt">
         @RenderBody()
     </main>
-
-    <footer class="fuss">
-        <span>&copy; 2026 AktienMarkplatz</span>
-        <a asp-area="" asp-page="/Privacy">Datenschutz</a>
-    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

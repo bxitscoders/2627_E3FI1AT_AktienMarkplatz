@@ -1,3 +1,4 @@
+using AktienMarkplatz.API;
 using AktienMarkplatz.API.Massive;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -6,12 +7,12 @@ namespace AktienMarkplatz.Pages
     // Seite zum Anzeigen von News-Einträgen (zwei pro Reihe, max. 30 Einträge)
     public class NewsModel : PageModel
     {
-        private readonly MassiveVerbindung _massive;
+        private readonly IMarktDatenService _marktDaten;
 
-        public NewsModel(IConfiguration configuration)
+        // Die Seite kennt nur das Interface, die Klasse dahinter wird in Program.cs festgelegt.
+        public NewsModel(IMarktDatenService marktDaten)
         {
-            string massiveApiKey = configuration["MassiveApi:ApiKey"] ?? string.Empty;
-            _massive = new MassiveVerbindung(massiveApiKey);
+            _marktDaten = marktDaten;
         }
 
         public MassiveNewsAntwort? Antwort { get; private set; }
@@ -25,7 +26,7 @@ namespace AktienMarkplatz.Pages
             SelectedOrder = string.IsNullOrWhiteSpace(order) ? "desc" : order;
 
             // Hole bis zu 30 News, mit gewählter Reihenfolge
-            Antwort = await _massive.NewsLaden(30, SelectedOrder);
+            Antwort = await _marktDaten.NewsLaden(30, SelectedOrder);
         }
     }
 }

@@ -8,7 +8,7 @@
 
 <section class="konto-kopf">
     <h1 class="konto-kopf__titel">Verrechnungskonto</h1>
-    <div class="konto-kopf__betrag">@Model.Kontostand.ToString("C")</div>
+    <div class="konto-kopf__betrag">@Model.Kontostand.ToString("N2") $</div>
 </section>
 
 <section class="einzahlung">
@@ -18,10 +18,21 @@
         @* Klasse am div statt am form: form bekommt kein CSS-Isolation-Attribut (siehe site.css). *@
         <div class="einzahlung__form">
             <div class="feld">
-                <label asp-for="Betrag" class="feld__label">Betrag in €</label>
+                <label asp-for="Betrag" class="feld__label">Betrag in $</label>
                 <input asp-for="Betrag" class="feld__eingabe" value="" placeholder="z. B. 100,00" />
             </div>
             <button type="submit" class="btn btn--primaer">Einzahlen</button>
+        </div>
+    </form>
+
+    <form method="post" asp-page-handler="Auszahlen">
+        @* Klasse am div statt am form: form bekommt kein CSS-Isolation-Attribut (siehe site.css). *@
+        <div class="einzahlung__form">
+            <div class="feld">
+                <label asp-for="Betrag" class="feld__label">Betrag in $</label>
+                <input asp-for="Betrag" class="feld__eingabe" value="" placeholder="z. B. 100,00" />
+            </div>
+            <button type="submit" class="btn btn--sekundaer-red">Auszahlen</button>
         </div>
     </form>
 
