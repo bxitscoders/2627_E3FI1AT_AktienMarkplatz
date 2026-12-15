@@ -37,11 +37,11 @@ namespace AktienMarkplatz.Pages
         public async Task<IActionResult> OnPostEinzahlenAsync()
         {
             Verrechnungskonto konto = await _depot.KontoLadenAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
+            
             if (konto.Einzahlen(Betrag))
             {
                 await _depot.KontoSpeichernAsync(konto);
-                Meldung = $"{Betrag:C} wurden eingezahlt.";
+                Meldung = $"{Betrag:N2} $ wurden eingezahlt.";
             }
             else
             {
@@ -49,6 +49,28 @@ namespace AktienMarkplatz.Pages
             }
 
             // Redirect, damit ein Neuladen der Seite nicht nochmal einzahlt.
+            return RedirectToPage();
+        }
+        // Name muss zum Formular passen: asp-page-handler="Auszahlen" ruft OnPostAuszahlenAsync auf.
+        public async Task<IActionResult> OnPostAuszahlenAsync()
+        {
+            Verrechnungskonto konto = await _depot.KontoLadenAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            if (Betrag <= 0)
+            {
+                Meldung = "Bitte einen Betrag größer als 0 eingeben.";
+            }
+            else if (konto.Auszahlen(Betrag))
+            {
+                await _depot.KontoSpeichernAsync(konto);
+                Meldung = $"{Betrag:N2} $ wurden an dein Girokonto gesendet.";
+            }
+            else
+            {
+                Meldung = $"Nicht genug Geld: Auf dem Konto sind nur {konto.Kontostand:N2} $.";
+            }
+
+            // Redirect, damit ein Neuladen der Seite nicht nochmal auszahlt.
             return RedirectToPage();
         }
     }
