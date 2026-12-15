@@ -14,7 +14,7 @@ namespace AktienMarkplatz.Classes
 
         public decimal Kontostand { get; set; }
 
-        // Geld aufs Konto. Gibt true zurueck, wenn der Betrag gutgeschrieben wurde.
+        // Geld aufs Konto. Gibt true zurueck, wenn der Betrag in die DB geschrieben wurde
         public bool Einzahlen(decimal betrag)
         {
             if (betrag <= 0) return false;
@@ -22,13 +22,13 @@ namespace AktienMarkplatz.Classes
             return true;
         }
 
-        // Prueft, ob genug Geld fuer den Betrag auf dem Konto ist.
+        // Ist genug Geld auf den Verrechnungskonto 
         public bool ReichtFuer(decimal betrag)
         {
             return Kontostand >= betrag;
         }
 
-        // Geld vom Konto. Gibt false zurueck, wenn der Betrag ungueltig ist oder das Konto ins Minus ginge.
+        // Gibt False wenn nicht genug Geld auf dem Konto ist oder Ungültg
         public bool Auszahlen(decimal betrag)
         {
             if (betrag <= 0) return false;
