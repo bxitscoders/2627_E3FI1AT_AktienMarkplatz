@@ -6,5 +6,52 @@
     ViewData["Title"] = "Portfolio";
 }
 
-@* TODO: Eigene Positionen und Wertverlauf des Portfolios anzeigen. *@
-<h1>Portfolio</h1>
+<section class="portfolio-kopf">
+    <h1 class="portfolio-kopf__titel">Portfolio</h1>
+    <div class="portfolio-kopf__wert">
+        <span class="portfolio-kopf__betrag">@Model.Depot.Einstandswert().ToString("N2") $</span>
+        <span>investiert</span>
+    </div>
+</section>
+
+<section class="positionen">
+    <h2 class="positionen__titel">Meine Aktien</h2>
+
+    @if (Model.Depot.Positionen.Count == 0)
+    {
+        <p class="leer">Du besitzt noch keine Aktien. <a asp-page="/Aktienmarkt">Zum Aktienmarkt</a></p>
+    }
+    else
+    {
+        <div class="positionen__scroll">
+            <table class="tabelle">
+                <thead>
+                    <tr>
+                        <th scope="col">Wertpapier</th>
+                        <th scope="col">Anzahl</th>
+                        <th scope="col">Ø Kaufpreis</th>
+                        <th scope="col">Einstandswert</th>
+                        <th scope="col"><span class="visually-hidden">Aktion</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var position in Model.Depot.Positionen)
+                    {
+                        <tr>
+                            <td>
+                                <span class="positionen__symbol">@position.Symbol</span>
+                                @position.Name
+                            </td>
+                            <td>@position.Anzahl</td>
+                            <td>@position.DurchschnittlicherKaufpreis.ToString("N2") $</td>
+                            <td>@((position.Anzahl * position.DurchschnittlicherKaufpreis).ToString("N2")) $</td>
+                            <td>
+                                <a class="btn btn--sekundaer" asp-page="/Aktienmarkt" asp-route-symbol="@position.Symbol">Kaufen / Verkaufen</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

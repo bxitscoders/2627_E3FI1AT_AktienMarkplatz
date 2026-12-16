@@ -53,6 +53,49 @@
                 </tbody>
             </table>
 
+            <div class="kauf">
+                <h2 class="kauf__titel">Kaufen</h2>
+                <p class="kauf__info">
+                    Verfügbar: <strong>@Model.Kontostand.ToString("N2") $</strong>
+                    · Im Depot: <strong>@Model.AnzahlImDepot Stück</strong>
+                </p>
+
+                <form method="post" asp-page-handler="Kaufen">
+                    @* Klasse am div statt am form: form bekommt kein CSS-Isolation-Attribut (siehe site.css). *@
+                    <div class="kauf__form">
+                        <input type="hidden" name="ticker" value="@aktie.Symbol" />
+                        <input type="hidden" name="name" value="@aktie.Name" />
+                        <div class="feld">
+                            <label for="anzahl" class="feld__label">Anzahl</label>
+                            <input id="anzahl" name="anzahl" type="number" min="1" step="1" value="1" class="feld__eingabe" />
+                        </div>
+                        <button type="submit" class="btn btn--primaer">Kaufen</button>
+                    </div>
+                </form>
+
+                @* Verkaufen nur anzeigen, wenn der Benutzer die Aktie besitzt. *@
+                @if (Model.AnzahlImDepot > 0)
+                {
+                    <h2 class="kauf__titel kauf__titel--verkauf">Verkaufen</h2>
+                    <form method="post" asp-page-handler="Verkaufen">
+                        <div class="kauf__form">
+                            <input type="hidden" name="ticker" value="@aktie.Symbol" />
+                            <input type="hidden" name="name" value="@aktie.Name" />
+                            <div class="feld">
+                                <label for="anzahl-verkauf" class="feld__label">Anzahl</label>
+                                <input id="anzahl-verkauf" name="anzahl" type="number" min="1" max="@Model.AnzahlImDepot" step="1" value="1" class="feld__eingabe" />
+                            </div>
+                            <button type="submit" class="btn btn--sekundaer">Verkaufen</button>
+                        </div>
+                    </form>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.Meldung))
+                {
+                    <p class="leer">@Model.Meldung</p>
+                }
+            </div>
+
             @if (Model.Verlauf is not null)
             {
                 <partial name="_Kursdiagramm" model="Model.Verlauf" />
@@ -73,10 +116,11 @@
                     <th scope="col">Wertpapier</th>
                     <th scope="col">Kurs</th>
                     <th scope="col">Heute</th>
+                    <th scope="col"><span class="visually-hidden">Aktion</span></th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var aktie in Model.Boerse.GroessteAktien())
+                @foreach (var aktie in Model.BeispielAktienKurse)
                 {
                     <tr>
                         <td>
@@ -85,6 +129,9 @@
                         </td>
                         <td>@aktie.AktuellerKurs.ToString("0.00") $</td>
                         <td class="@aktie.VeraenderungCssKlasse()">@aktie.KursAenderung()</td>
+                        <td>
+                            <a class="btn btn--sekundaer" asp-page="/Aktienmarkt" asp-route-symbol="@aktie.Symbol">Kaufen</a>
+                        </td>
                     </tr>
                 }
             </tbody>
