@@ -76,7 +76,8 @@ namespace AktienMarkplatz.API.Finnhub
                 return eintrag.Aktie;
             }
 
-            var aktie = new Aktie(ticker, name, 1);
+            // Kurs 0 = noch kein Kurs geladen. Depot lehnt Kauf/Verkauf mit Kurs 0 ab.
+            var aktie = new Aktie(ticker, name, 0);
 
             string url = $"{BasisUrl}/quote?symbol={ticker}&token={_apiKey}";
             FinnhubKursAntwort? kurs = await AbfrageAusfuehren<FinnhubKursAntwort>(url);

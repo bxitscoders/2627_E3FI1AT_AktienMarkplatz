@@ -38,12 +38,6 @@
   align-items: flex-start;
   max-width: 320px;
 }
-
-.einzahlung__form .feld {
-  flex: 1;
-  margin-bottom: 0;
-}
-
 .einzahlung__form .btn {
   margin-top: 1.75rem;
 }

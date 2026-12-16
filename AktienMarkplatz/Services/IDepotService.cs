@@ -13,7 +13,11 @@ namespace AktienMarkplatz.Services
         // Schreibt das Verrechnungskonto in die Datenbank.
         Task KontoSpeichernAsync(Verrechnungskonto konto);
 
-        // Kauft Aktien und bezahlt sie vom Verrechnungskonto. true = Kauf hat geklappt.
+        // Holt alle Positionen des Benutzers als Depot.
+        Task<Depot> DepotLadenAsync(string userId);
+
+        // Kauft Aktien zum Kurs von aktie.AktuellerKurs und bezahlt sie vom Verrechnungskonto.
+        // Die Aktie vorher ueber IAktienDatenService laden, damit der Kurs aktuell ist. true = Kauf hat geklappt.
         Task<bool> KaufenAsync(string userId, Aktie aktie, int anzahl);
 
         // Verkauft Aktien und schreibt den Erloes dem Verrechnungskonto gut. true = Verkauf hat geklappt.
