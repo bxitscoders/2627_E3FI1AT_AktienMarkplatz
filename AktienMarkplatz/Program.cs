@@ -49,8 +49,36 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 { 
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    foreach (var user in userManager.Users.ToList())
+    {
+        var roles = await userManager.GetRolesAsync(user);
+        if (roles.Count == 0)
+        {
+            await userManager.AddToRoleAsync(user, "User");
+        }
+    }
+    var email = builder.Configuration["AdminSettings:Email"];
+    var password = builder.Configuration["AdminSettings:InitialPassword"];
+    if(!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(password) && (await roleManager.RoleExistsAsync("Admin")))
+    {
+        var admin1 = await userManager.FindByEmailAsync(email);
+        if(admin1 == null)
+        {
+             admin1 = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true
+            };
+            var result = await userManager.CreateAsync(admin1, password);
+            if (!result.Succeeded) 
+                return;
+        }
+        await userManager.AddToRoleAsync(admin1, "Admin");
+    }
     await IdentitaetsSeeder.SeedRolesAsync(scope.ServiceProvider);
-
 }
 // Configure the HTTP request pipeline.
 
