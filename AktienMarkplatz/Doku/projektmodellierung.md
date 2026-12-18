@@ -2,7 +2,7 @@
 
 ## 1. Projektbeschreibung
 
-Der Aktienmarktplatz ist eine ASP.NET-Core-Webanwendung mit Razor Pages. Angemeldete Benutzer können Aktien suchen, aktuelle Kurse und Kursverläufe anzeigen, Aktien kaufen und verkaufen, ihr Depot einsehen sowie Geld auf ein persönliches Verrechnungskonto einzahlen oder auszahlen.
+Der Aktienmarktplatz ist eine ASP.NET-Core-Webanwendung mit Razor Pages. Angemeldete Benutzer können Aktien suchen, aktuelle Kurse und Kursverläufe anzeigen, Aktien kaufen und verkaufen, ihr Portfolio einsehen sowie Geld auf ein persönliches Verrechnungskonto einzahlen oder auszahlen. Administratoren können zusätzlich Benutzer auflisten, Rollen ändern und Benutzerkonten löschen; Selbstlöschung und das Entfernen des letzten Administrators werden verhindert.
 
 Die Anwendung besteht aus drei technischen Bereichen:
 
@@ -17,6 +17,7 @@ Das Projekt verwendet keine klassische WPF-MVVM-Implementierung. Als technologie
 - `Classes` = Fachmodell
 - `Services` = Anwendungslogik und Datenzugriff
 - `Data/ApplicationDbContext` = Datenbankkontext
+- `SettingsModel` = nur für die Rolle `Admin` zugängliche Benutzer- und Rollenverwaltung
 
 ## 2. Technologie-Schema
 
@@ -39,6 +40,7 @@ Domainklassen
   +-- Depot, Position
   +-- Verrechnungskonto
   +-- Transaktion, Kauftransaktion, Verkaufstransaktion
+  +-- SettingsModel / Identity UserManager (Admin-Benutzerverwaltung)
 
 Persistierung und externe Daten
   +-- ApplicationDbContext / Entity Framework Core / SQLite
@@ -51,7 +53,7 @@ Persistierung und externe Daten
 |---|---|---|
 | Benutzeroberfläche | Razor Pages, HTML, CSS, JavaScript, Bootstrap | Darstellung und Formularbedienung |
 | Anwendung | ASP.NET Core .NET 10, PageModels | GET-/POST-Verarbeitung und Seitendaten |
-| Identität | ASP.NET Core Identity, IdentityRole | Registrierung, Anmeldung, Rollen und Autorisierung |
+| Identität | ASP.NET Core Identity, `IdentityRole`, `UserManager` | Registrierung, Anmeldung, Rollen und Admin-Benutzerverwaltung |
 | Datenzugriff | Entity Framework Core, SQLite | Benutzer-, Konto-, Position- und Transaktionsdaten |
 | Aktiendaten | Finnhub-API über `HttpClient` | Aktiensuche und aktuelle Kurse |
 | Marktdaten | Massive-API über `HttpClient` | Kursverläufe und Börsen-News |
@@ -60,7 +62,7 @@ Persistierung und externe Daten
 
 ## 3. ERM – Entity-Relationship-Modell
 
-### 3.1 Persistiertes Datenmodell
+### 3.1 Persistiertes Datenmodell (fachliche und Identity-Entitäten)
 
 ```mermaid
 erDiagram
@@ -118,7 +120,7 @@ erDiagram
 	}
 ```
 
-Aktien selbst werden nicht in einer lokalen Tabelle gespeichert. Aktuelle Kursdaten werden von Finnhub geladen. Der Kursverlauf stammt von Massive. Depotpositionen enthalten nur das Tickersymbol, den Namen, die Anzahl und den durchschnittlichen Kaufpreis.
+Aktien und Kursverläufe werden nicht als eigene Tabellen gespeichert. Aktuelle Aktienkurse und Suchtreffer kommen von Finnhub, Kursverläufe und News von Massive. Gespeichert werden die Benutzerkonten, Verrechnungskonten, Depotpositionen und Kauf-/Verkauftransaktionen. `Positionen` enthält das Tickersymbol und den Namen als Datenkopie; eine Fremdschlüsselbeziehung zu einer Aktien-Tabelle gibt es nicht.
 
 ### 3.2 Fachmodell ohne persistente Aktienentität
 
@@ -161,7 +163,7 @@ classDiagram
 
 ## 4. RM – Relationales Modell
 
-Das relationale Modell umfasst die von ASP.NET Identity verwalteten Benutzer- und Rollentabellen sowie die zusätzlich persistierten `Verrechnungskonten`, `Positionen` und `Transaktionen`:
+Das relationale Modell entspricht den EF-Core-Migrationen und umfasst die ASP.NET-Identity-Tabellen sowie die zusätzlich persistierten `Verrechnungskonten`, `Positionen` und `Transaktionen`. Nicht persistiert werden `Aktie`, `Depot`, `Kursverlauf` und `Kurspunkt`; diese werden zur Laufzeit aus gespeicherten Positionen beziehungsweise externen API-Daten aufgebaut.
 
 ```mermaid
 erDiagram
@@ -271,15 +273,15 @@ erDiagram
 | `AspNetRoleClaims` | `Id` | `RoleId` → `AspNetRoles.Id` |
 | `AspNetUserLogins` | `LoginProvider`, `ProviderKey` | `UserId` → `AspNetUsers.Id` |
 | `AspNetUserTokens` | `UserId`, `LoginProvider`, `Name` | `UserId` → `AspNetUsers.Id` |
-| `Verrechnungskonten` | `Id` | `UserId` → `AspNetUsers.Id`; 1:1 je Benutzer |
-| `Positionen` | `Id` | `UserId` → `AspNetUsers.Id` |
-| `Transaktionen` | `Id` | `UserId` → `AspNetUsers.Id`; TPH-Spalte `Discriminator` |
+| `Verrechnungskonten` | `Id` | `UserId` → `AspNetUsers.Id`; eindeutiger Index erzwingt 1:1 je Benutzer |
+| `Positionen` | `Id` | `UserId` → `AspNetUsers.Id`; Index auf `UserId` |
+| `Transaktionen` | `Id` | `UserId` → `AspNetUsers.Id`; Index auf `UserId`, TPH-Spalte `Discriminator` |
 
 ### 4.2 Kardinalitäten
 
 - Ein Benutzer kann mehrere Claims, Logins und Tokens besitzen.
-- Ein Benutzer besitzt genau ein Verrechnungskonto.
-- Ein Benutzer kann mehrere Positionen besitzen; je Benutzer und Tickersymbol ist eine Position vorgesehen.
+- Ein Benutzer hat höchstens ein Verrechnungskonto; es wird bei der ersten Kontoabfrage angelegt.
+- Ein Benutzer kann mehrere Positionen besitzen. Die Depotlogik sucht Positionen anhand des Tickersymbols und fasst Nachkäufe in einer Position zusammen; ein eindeutiger Datenbankindex auf `UserId` und `Symbol` ist nicht definiert.
 - Ein Benutzer kann mehrere Kauf- und Verkauftransaktionen besitzen.
 - Ein Benutzer kann mehreren Rollen zugeordnet sein.
 - Eine Rolle kann mehreren Benutzern zugeordnet sein.
@@ -289,9 +291,13 @@ Die Zuordnung zwischen Benutzern und Rollen wird über die Zwischentabelle `AspN
 
 `Transaktionen` verwendet Entity Framework Core Table-per-Hierarchy: Kauf- und Verkauftransaktionen werden gemeinsam in einer Tabelle gespeichert. Die Spalte `Discriminator` unterscheidet die konkrete Transaktionsart.
 
+### Screenshot aus dem DB-Tool
+
+Öffnen Sie die SQLite-Datenbank in einem DB-Tool (z. B. SQLiteStudio oder DB Browser for SQLite), zeigen Sie die Tabellen und Beziehungen an und speichern Sie den Screenshot als `AktienMarkplatz/Doku/rm-screenshot.png` relativ zum Repository-Stamm. Sobald die Bilddatei vorhanden ist, kann sie hier eingebunden werden. Der Screenshot ist derzeit noch zu ergänzen.
+
 ## 5. UML-Klassendiagramm
 
-Das Klassendiagramm ist bewusst auf die wichtigsten Klassen und Beziehungen beschränkt. Es verwendet einfache Mermaid-Klassennamen ohne Namespaces oder Sonderformatierungen, damit es auch in Markdown-Viewern mit älteren Mermaid-Versionen dargestellt wird.
+Das Klassendiagramm ist bewusst auf die zentralen Seitenmodelle, Fachklassen, Schnittstellen und Persistenzklassen beschränkt. Es zeigt auch das Admin-PageModel und den Portfolio-Kursverlauf. Einfache Mermaid-Klassennamen sorgen für Kompatibilität mit älteren Markdown-Viewern.
 
 ```mermaid
 classDiagram
@@ -310,6 +316,12 @@ classDiagram
 	}
 	class NewsModel {
 		+OnGetAsync(order)
+	}
+	class SettingsModel {
+		+OnGetAsync()
+		+OnPostMakeAdminAsync(id)
+		+OnPostRemoveAdminAsync(id)
+		+OnPostDeleteUserAsync(id)
 	}
 
 	class Aktie {
@@ -356,6 +368,7 @@ classDiagram
 	class Verkaufstransaktion
 	class Kursverlauf
 	class Kurspunkt
+	class MassiveNewsAntwort
 
 	class IAktienDatenService {
 		<<interface>>
@@ -376,9 +389,11 @@ classDiagram
 		+VerkaufenAsync(userId, aktie, anzahl)
 	}
 
+	class ApiVerbindung
 	class FinnhubVerbindung
 	class MassiveVerbindung
 	class DepotService
+	class UserManager
 	class ApplicationDbContext
 	class ApplicationUser
 	class IdentityUser
@@ -397,9 +412,15 @@ classDiagram
 	AktienmarktModel ..> IMarktDatenService : nutzt
 	AktienmarktModel ..> IDepotService : nutzt
 	PortfolioModel ..> IDepotService : nutzt
+	PortfolioModel ..> IMarktDatenService : laedt Kursverlauf
 	VerrechnungskontoModel ..> IDepotService : nutzt
 	NewsModel ..> IMarktDatenService : nutzt
+	NewsModel ..> MassiveNewsAntwort : zeigt
+	SettingsModel ..> UserManager : verwaltet Benutzer
 
+	IMarktDatenService ..> MassiveNewsAntwort : liefert
+	ApiVerbindung <|-- FinnhubVerbindung
+	ApiVerbindung <|-- MassiveVerbindung
 	IAktienDatenService <|.. FinnhubVerbindung
 	IMarktDatenService <|.. MassiveVerbindung
 	IDepotService <|.. DepotService
@@ -413,12 +434,16 @@ classDiagram
 
 ## 6. UML-Use-Case-Diagramm
 
+Das System bietet Standardfunktionen für angemeldete Benutzer sowie eine separate Benutzerverwaltung für Administratoren.
+
 ```mermaid
 flowchart LR
+	Besucher([Besucher])
 	Benutzer([Angemeldeter Benutzer])
+	Admin([Administrator])
 
-	Benutzer --> UC1([Registrieren])
-	Benutzer --> UC2([Anmelden])
+	Besucher --> UC1([Registrieren])
+	Besucher --> UC2([Anmelden])
 	Benutzer --> UC3([Aktie suchen])
 	Benutzer --> UC4([Aktuellen Kurs anzeigen])
 	Benutzer --> UC5([Kursverlauf anzeigen])
@@ -428,6 +453,9 @@ flowchart LR
 	Benutzer --> UC9([Geld einzahlen])
 	Benutzer --> UC10([Geld auszahlen])
 	Benutzer --> UC11([News anzeigen])
+	Admin --> UC12([Benutzer verwalten])
+	Admin --> UC13([Rolle ändern])
+	Admin --> UC14([Benutzer löschen])
 
 	UC3 --> UC4
 	UC3 --> UC5
@@ -452,6 +480,9 @@ flowchart LR
 	UC9 --> SQLite
 	UC10 --> SQLite
 	UC11 --> Massive
+	UC12 --> Identity
+	UC13 --> Identity
+	UC14 --> Identity
 ```
 
 ## 7. Use-Case „Aktie kaufen“
@@ -460,7 +491,7 @@ flowchart LR
 |---|---|
 | Akteur | Angemeldeter Benutzer mit Rolle `User` |
 | Ziel | Eine bestimmte Anzahl einer Aktie erwerben und in der Datenbank speichern |
-| Vorbedingung | Benutzer ist angemeldet, besitzt ein Verrechnungskonto und die Aktiendaten sind verfügbar |
+| Vorbedingung | Benutzer ist angemeldet und die Aktiendaten sind verfügbar; das Verrechnungskonto wird bei Bedarf angelegt |
 | Hauptablauf | 1. Benutzer sucht eine Aktie. 2. Das System lädt den aktuellen Kurs über Finnhub. 3. Der Benutzer gibt eine positive Anzahl ein. 4. Das System lädt Kontostand und Depot aus SQLite. 5. Das System prüft Kurs, Anzahl und verfügbares Guthaben. 6. `Depot.Kaufen()` zieht den Kaufbetrag ab und aktualisiert oder erstellt die Position. 7. `DepotService` speichert Konto, Position und Kauftransaktion gemeinsam. 8. Die Seite zeigt eine Erfolgsmeldung und leitet zur Aktienseite zurück. |
 | Alternativablauf | Anzahl ungültig, Kurs nicht verfügbar oder Guthaben nicht ausreichend: Das System zeigt eine konkrete Fehlermeldung und beendet den Vorgang. |
 | Nachbedingung | Verrechnungskonto und Position sind aktualisiert; eine Kauftransaktion ist in `Transaktionen` gespeichert. |
@@ -474,7 +505,9 @@ sequenceDiagram
 	participant Page as AktienmarktModel
 	participant AktieService as IAktienDatenService
 	participant Finnhub as FinnhubVerbindung
-	participant DepotService as IDepotService
+	participant MarktService as IMarktDatenService
+	participant Massive as MassiveVerbindung
+	participant DepotService as DepotService
 	participant DB as SQLite / EF Core
 
 	Benutzer->>View: Aktie suchen
@@ -483,7 +516,11 @@ sequenceDiagram
 	AktieService->>Finnhub: HTTP-Aktienabfrage
 	Finnhub-->>AktieService: Aktie und Kurs
 	AktieService-->>Page: Aktie
-	Page-->>View: Gefundene Aktie und Kursverlauf
+	Page->>MarktService: KursverlaufLaden(symbol, zeitraum)
+	MarktService->>Massive: HTTP-Kursverlaufsabfrage
+	Massive-->>MarktService: Tageskurse
+	MarktService-->>Page: Kursverlauf
+	Page-->>View: Aktie, Kurs und Kursverlauf
 
 	Benutzer->>View: Anzahl eingeben und Kaufen
 	View->>Page: OnPostKaufenAsync(ticker, name, anzahl)
@@ -491,14 +528,19 @@ sequenceDiagram
 	Page->>DepotService: KontoLadenAsync(userId)
 	DepotService->>DB: Konto lesen
 	Page->>DepotService: KaufenAsync(userId, aktie, anzahl)
+	DepotService->>DB: Konto und Position laden
 	DepotService->>DB: Konto, Position und Kauftransaktion speichern
-	DB-->>DepotService: SaveChanges erfolgreich
+	DB-->>DepotService: SaveChangesAsync erfolgreich
 	DepotService-->>Page: true
 	Page-->>View: Meldung und Redirect zur Aktie
 	View-->>Benutzer: Erfolgsmeldung
 ```
 
 ## 8. Weitere Use-Case-Abläufe
+
+### Benutzerverwaltung (Administrator)
+
+Ein Benutzer mit der Rolle `Admin` öffnet die Settings-Seite. Das System lädt die Benutzerliste über ASP.NET Core Identity. Der Administrator kann einen Benutzer zum Admin machen, einem Admin die Rolle entziehen oder einen Benutzer löschen. Der letzte Admin kann weder herabgestuft noch gelöscht werden; außerdem kann der eingeloggte Administrator sich nicht selbst über diese Seite löschen.
 
 ### Aktie verkaufen
 
@@ -510,7 +552,7 @@ Der Benutzer kann über das Formular einen positiven Betrag einzahlen oder einen
 
 ### Portfolio anzeigen
 
-Das System lädt alle Positionen des angemeldeten Benutzers über `DepotService.DepotLadenAsync` und berechnet den Einstandswert aus Anzahl und durchschnittlichem Kaufpreis.
+Das System lädt alle Positionen des angemeldeten Benutzers über `DepotService.DepotLadenAsync` und berechnet den Einstandswert aus Anzahl und durchschnittlichem Kaufpreis. Der Benutzer kann eine Position auswählen; für diese wird der Kursverlauf von Massive geladen und als Diagramm mit Zeitraumwahl angezeigt.
 
 ### News und Kursverlauf
 
@@ -518,12 +560,13 @@ Die News-Seite ruft `IMarktDatenService.NewsLaden` auf und erhält Daten von Mas
 
 ## 9. Technische Abläufe
 
-- **Anmeldung und Autorisierung:** ASP.NET Core Identity verwaltet Benutzer und Passwortdaten. Seiten mit Aktien-, Depot- und Kontofunktionen verwenden die Rolle `User`; nicht angemeldete Benutzer werden zur Login-Seite geleitet.
+- **Anmeldung und Autorisierung:** ASP.NET Core Identity verwaltet Benutzer, Passwörter und Rollen `User` und `Admin`. Bei der Registrierung wird die Rolle `User` zugewiesen. Aktienmarkt- und Depotseiten sind rollenbasiert geschützt; die Settings-Seite ist ausschließlich für `Admin` freigegeben. Der Root-Pfad leitet zur Anmeldung mit Rücksprung zum Aktienmarkt weiter.
 - **Aktiensuche:** `AktienmarktModel.OnGetAsync` ruft über `IAktienDatenService` die `FinnhubVerbindung` auf. Gefundene Aktien werden mit dem aktuellen Kurs ausgestattet.
 - **Kursverlauf:** `AktienmarktModel` ruft über `IMarktDatenService` die `MassiveVerbindung` auf und erstellt ein `Kursverlauf`-Objekt mit Kurspunkten.
 - **News:** `NewsModel.OnGetAsync` ruft `IMarktDatenService.NewsLaden` auf und übergibt die sortierten Daten an die Razor-View.
-- **Portfolio:** `PortfolioModel.OnGetAsync` lädt Positionen über `IDepotService.DepotLadenAsync` und zeigt Anzahl, Symbol, Namen und Einstandswerte.
+- **Portfolio:** `PortfolioModel.OnGetAsync` lädt Positionen über `IDepotService.DepotLadenAsync`, erlaubt die Auswahl eines Titels und fordert dessen Kursverlauf an. Die View zeigt Positionen, Einstandswerte und das Kursdiagramm.
 - **Kauf und Verkauf:** `DepotService` lädt Konto und Depot aus EF Core. `Depot` führt die Fachlogik aus. Konto, Position und Transaktion werden in einem gemeinsamen `SaveChangesAsync` gespeichert.
 - **Verrechnungskonto:** `VerrechnungskontoModel` verarbeitet Einzahlungen und Auszahlungen und speichert Änderungen über `IDepotService.KontoSpeichernAsync`.
+- **Adminverwaltung:** `SettingsModel` verwendet `UserManager<ApplicationUser>` zur Benutzerauflistung, Rollenänderung und Kontolöschung. Schutzprüfungen verhindern Selbstlöschung und das Entfernen des letzten Admins.
 - **Caching:** Finnhub-Kurse und Massive-Kursverläufe werden für zehn Minuten in statischen Caches zwischengespeichert, um API-Kontingente zu schonen.
 
