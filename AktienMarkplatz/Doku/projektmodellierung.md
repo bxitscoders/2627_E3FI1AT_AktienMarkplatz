@@ -2,7 +2,7 @@
 
 ## 1. Projektbeschreibung
 
-Der Aktienmarktplatz ist eine ASP.NET-Core-Webanwendung mit Razor Pages. Angemeldete Benutzer können Aktien suchen, aktuelle Kurse und Kursverläufe anzeigen, Aktien kaufen und verkaufen, ihr Portfolio einsehen sowie Geld auf ein persönliches Verrechnungskonto einzahlen oder auszahlen. Administratoren können zusätzlich Benutzer auflisten, Rollen ändern und Benutzerkonten löschen; Selbstlöschung und das Entfernen des letzten Administrators werden verhindert.
+Der Aktienmarktplatz ist eine ASP.NET-Core-Webanwendung mit Razor Pages. Angemeldete Benutzer können Aktien suchen, aktuelle Kurse und Kursverläufe anzeigen, Aktien kaufen und verkaufen, ihr Portfolio einsehen, Geld auf ein persönliches Verrechnungskonto einzahlen oder auszahlen sowie ihre E-Mail-Adresse und Telefonnummer verwalten. Administratoren können zusätzlich Benutzer auflisten, Rollen ändern und Benutzerkonten löschen; Selbstlöschung und das Entfernen des letzten Administrators werden verhindert.
 
 Die Anwendung besteht aus drei technischen Bereichen:
 
@@ -17,6 +17,7 @@ Das Projekt verwendet keine klassische WPF-MVVM-Implementierung. Als technologie
 - `Classes` = Fachmodell
 - `Services` = Anwendungslogik und Datenzugriff
 - `Data/ApplicationDbContext` = Datenbankkontext
+- `DatenVerwaltenModel` = angemeldete Benutzer verwalten ihre E-Mail-Adresse und Telefonnummer
 - `SettingsModel` = nur für die Rolle `Admin` zugängliche Benutzer- und Rollenverwaltung
 
 ## 2. Technologie-Schema
@@ -40,6 +41,7 @@ Domainklassen
   +-- Depot, Position
   +-- Verrechnungskonto
   +-- Transaktion, Kauftransaktion, Verkaufstransaktion
+  +-- DatenVerwaltenModel / Identity UserManager (eigene Profildaten)
   +-- SettingsModel / Identity UserManager (Admin-Benutzerverwaltung)
 
 Persistierung und externe Daten
@@ -53,7 +55,7 @@ Persistierung und externe Daten
 |---|---|---|
 | Benutzeroberfläche | Razor Pages, HTML, CSS, JavaScript, Bootstrap | Darstellung und Formularbedienung |
 | Anwendung | ASP.NET Core .NET 10, PageModels | GET-/POST-Verarbeitung und Seitendaten |
-| Identität | ASP.NET Core Identity, `IdentityRole`, `UserManager` | Registrierung, Anmeldung, Rollen und Admin-Benutzerverwaltung |
+| Identität und Profil | ASP.NET Core Identity, `IdentityRole`, `UserManager`, `SignInManager` | Registrierung, Anmeldung, Rollen, Profiländerungen und Admin-Benutzerverwaltung |
 | Datenzugriff | Entity Framework Core, SQLite | Benutzer-, Konto-, Position- und Transaktionsdaten |
 | Aktiendaten | Finnhub-API über `HttpClient` | Aktiensuche und aktuelle Kurse |
 | Marktdaten | Massive-API über `HttpClient` | Kursverläufe und Börsen-News |
@@ -120,7 +122,7 @@ erDiagram
 	}
 ```
 
-Aktien und Kursverläufe werden nicht als eigene Tabellen gespeichert. Aktuelle Aktienkurse und Suchtreffer kommen von Finnhub, Kursverläufe und News von Massive. Gespeichert werden die Benutzerkonten, Verrechnungskonten, Depotpositionen und Kauf-/Verkauftransaktionen. `Positionen` enthält das Tickersymbol und den Namen als Datenkopie; eine Fremdschlüsselbeziehung zu einer Aktien-Tabelle gibt es nicht.
+Aktien und Kursverläufe werden nicht als eigene Tabellen gespeichert. Aktuelle Aktienkurse und Suchtreffer kommen von Finnhub, Kursverläufe und News von Massive. Gespeichert werden die Benutzerkonten, Verrechnungskonten, Depotpositionen und Kauf-/Verkauftransaktionen. Die Profilseite aktualisiert vorhandene Identity-Felder in `AspNetUsers` (E-Mail-Adresse, Benutzername und Telefonnummer); dafür wird keine zusätzliche Tabelle benötigt. `Positionen` enthält das Tickersymbol und den Namen als Datenkopie; eine Fremdschlüsselbeziehung zu einer Aktien-Tabelle gibt es nicht.
 
 ### 3.2 Fachmodell ohne persistente Aktienentität
 
@@ -297,7 +299,7 @@ Die Zuordnung zwischen Benutzern und Rollen wird über die Zwischentabelle `AspN
 
 ## 5. UML-Klassendiagramm
 
-Das Klassendiagramm ist bewusst auf die zentralen Seitenmodelle, Fachklassen, Schnittstellen und Persistenzklassen beschränkt. Es zeigt auch das Admin-PageModel und den Portfolio-Kursverlauf. Einfache Mermaid-Klassennamen sorgen für Kompatibilität mit älteren Markdown-Viewern.
+Das Klassendiagramm ist bewusst auf die zentralen Seitenmodelle, Fachklassen, Schnittstellen und Persistenzklassen beschränkt. Es enthält die angemeldete Profilverwaltung, das Admin-PageModel und den Portfolio-Kursverlauf. Einfache Mermaid-Klassennamen sorgen für Kompatibilität mit älteren Markdown-Viewern.
 
 ```mermaid
 classDiagram
@@ -316,6 +318,10 @@ classDiagram
 	}
 	class NewsModel {
 		+OnGetAsync(order)
+	}
+	class DatenVerwaltenModel {
+		+OnGetAsync()
+		+OnPostAsync(email, phoneNumber)
 	}
 	class SettingsModel {
 		+OnGetAsync()
@@ -394,6 +400,7 @@ classDiagram
 	class MassiveVerbindung
 	class DepotService
 	class UserManager
+	class SignInManager
 	class ApplicationDbContext
 	class ApplicationUser
 	class IdentityUser
@@ -416,6 +423,8 @@ classDiagram
 	VerrechnungskontoModel ..> IDepotService : nutzt
 	NewsModel ..> IMarktDatenService : nutzt
 	NewsModel ..> MassiveNewsAntwort : zeigt
+	DatenVerwaltenModel ..> UserManager : liest und aktualisiert Profil
+	DatenVerwaltenModel ..> SignInManager : aktualisiert Anmeldesitzung
 	SettingsModel ..> UserManager : verwaltet Benutzer
 
 	IMarktDatenService ..> MassiveNewsAntwort : liefert
@@ -453,6 +462,7 @@ flowchart LR
 	Benutzer --> UC9([Geld einzahlen])
 	Benutzer --> UC10([Geld auszahlen])
 	Benutzer --> UC11([News anzeigen])
+	Benutzer --> UC15([Eigene Profildaten ändern])
 	Admin --> UC12([Benutzer verwalten])
 	Admin --> UC13([Rolle ändern])
 	Admin --> UC14([Benutzer löschen])
@@ -481,6 +491,7 @@ flowchart LR
 	UC10 --> SQLite
 	UC11 --> Massive
 	UC12 --> Identity
+	UC15 --> Identity
 	UC13 --> Identity
 	UC14 --> Identity
 ```
@@ -538,6 +549,10 @@ sequenceDiagram
 
 ## 8. Weitere Use-Case-Abläufe
 
+### Eigene Profildaten verwalten
+
+Ein angemeldeter Benutzer öffnet „Daten verwalten“. Die Seite lädt E-Mail-Adresse und Telefonnummer des aktuell angemeldeten Benutzers aus ASP.NET Core Identity. Beim Speichern werden die Eingaben getrimmt und geprüft; die E-Mail muss gültig und eindeutig sein. Wird sie geändert, werden E-Mail-Adresse und Benutzername gemeinsam aktualisiert. Anschließend wird die Anmeldesitzung erneuert. Bei ungültigen oder bereits verwendeten Angaben bleibt der Benutzer auf der Seite und erhält eine Fehlermeldung.
+
 ### Benutzerverwaltung (Administrator)
 
 Ein Benutzer mit der Rolle `Admin` öffnet die Settings-Seite. Das System lädt die Benutzerliste über ASP.NET Core Identity. Der Administrator kann einen Benutzer zum Admin machen, einem Admin die Rolle entziehen oder einen Benutzer löschen. Der letzte Admin kann weder herabgestuft noch gelöscht werden; außerdem kann der eingeloggte Administrator sich nicht selbst über diese Seite löschen.
@@ -567,6 +582,7 @@ Die News-Seite ruft `IMarktDatenService.NewsLaden` auf und erhält Daten von Mas
 - **Portfolio:** `PortfolioModel.OnGetAsync` lädt Positionen über `IDepotService.DepotLadenAsync`, erlaubt die Auswahl eines Titels und fordert dessen Kursverlauf an. Die View zeigt Positionen, Einstandswerte und das Kursdiagramm.
 - **Kauf und Verkauf:** `DepotService` lädt Konto und Depot aus EF Core. `Depot` führt die Fachlogik aus. Konto, Position und Transaktion werden in einem gemeinsamen `SaveChangesAsync` gespeichert.
 - **Verrechnungskonto:** `VerrechnungskontoModel` verarbeitet Einzahlungen und Auszahlungen und speichert Änderungen über `IDepotService.KontoSpeichernAsync`.
+- **Profilverwaltung:** `DatenVerwaltenModel` ist für angemeldete Benutzer zugänglich. Es liest und aktualisiert E-Mail-Adresse und Telefonnummer des aktuellen Kontos; eine geänderte E-Mail wird auch als Benutzername übernommen. `SignInManager` erneuert danach die Anmeldesitzung.
 - **Adminverwaltung:** `SettingsModel` verwendet `UserManager<ApplicationUser>` zur Benutzerauflistung, Rollenänderung und Kontolöschung. Schutzprüfungen verhindern Selbstlöschung und das Entfernen des letzten Admins.
 - **Caching:** Finnhub-Kurse und Massive-Kursverläufe werden für zehn Minuten in statischen Caches zwischengespeichert, um API-Kontingente zu schonen.
 
