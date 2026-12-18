@@ -29,6 +29,10 @@
                 <a class="@NavKlasse("/Verrechnungskonto")" asp-area="" asp-page="/Verrechnungskonto">Verrechnungskonto</a>
                 <a class="@NavKlasse("/News")" asp-area="" asp-page="/News">News</a>
                 <a class="@NavKlasse("/Account/Login")" asp-area="Identity" asp-page="/Account/Login">Login</a>
+                @if (User.IsInRole("Admin"))
+{
+        <a class="@NavKlasse("/Settings")" asp-area="" asp-page="/Settings">Settings</a>
+}
             </nav>
         </div>
     </header>
