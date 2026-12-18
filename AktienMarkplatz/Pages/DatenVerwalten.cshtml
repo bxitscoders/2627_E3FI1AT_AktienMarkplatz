@@ -1,0 +1,49 @@
+@page
+@model AktienMarkplatz.Pages.DatenVerwaltenModel
+@{
+    ViewData["Title"] = "Daten verwalten";
+    var currentUserName = User.Identity?.Name;
+}
+
+<section class="portfolio-kopf">
+    <h1 class="portfolio-kopf__titel">Daten verwalten</h1>
+    <div class="portfolio-kopf__wert">
+        <span class="portfolio-kopf__betrag">@currentUserName</span>
+        <span>angemeldet</span>
+    </div>
+</section>
+
+<section class="settings-bereich">
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-info">@Model.Message</div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Fehler))
+    {
+        <div class="alert alert-danger">@Model.Fehler</div>
+    }
+
+    <form method="post" class="profil-formular">
+        <div class="mb-3">
+            <label for="email" class="form-label">E-Mail</label>
+            <input id="email" name="Email" type="email" class="form-control"
+                   value="@Model.Email" autocomplete="email" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="telefon" class="form-label">Telefonnummer</label>
+            <input id="telefon" name="PhoneNumber" type="tel" class="form-control"
+                   value="@Model.PhoneNumber" autocomplete="tel" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Änderungen speichern</button>
+    </form>
+</section>
+
+<section class="settings-bereich settings-bereich--abmelden">
+    <form method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/Index", new { area = "" })">
+        <button type="submit" class="btn btn-outline-secondary">Abmelden</button>
+    </form>
+</section>
