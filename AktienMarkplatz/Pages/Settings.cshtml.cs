@@ -18,16 +18,16 @@ namespace AktienMarkplatz.Pages
             _userManager = userManager;
         }
 
-        public record UserRow(string Id, string Email, bool IsAdmin);
+        public record BenutzerZeile(string Id, string Email, bool IstAdmin);
 
-        public List<UserRow> Users { get; set; } = new();
+        public List<BenutzerZeile> BenutzerListe { get; set; } = new();
 
         [TempData]
-        public string? Message { get; set; }
+        public string? Meldung { get; set; }
 
-        public async Task OnGetAsync() => await LoadUsersAsync();
+        public async Task OnGetAsync() => await BenutzerLadenAsync();
 
-        public async Task<IActionResult> OnPostMakeAdminAsync(string id)
+        public async Task<IActionResult> OnPostAdminMachenAsync(string id)
         {
             var user = await _userManager.FindByIdAsync(id);
             if (user is null) return NotFound();
@@ -39,11 +39,11 @@ namespace AktienMarkplatz.Pages
                 await _userManager.RemoveFromRoleAsync(user, "User");
             }
 
-            Message = $"{user.Email} ist jetzt Admin.";
+            Meldung = $"{user.Email} ist jetzt Admin.";
             return RedirectToPage();
         }
 
-        public async Task<IActionResult> OnPostRemoveAdminAsync(string id)
+        public async Task<IActionResult> OnPostAdminEntziehenAsync(string id)
         {
             var user = await _userManager.FindByIdAsync(id);
             if (user is null) return NotFound();
@@ -51,18 +51,18 @@ namespace AktienMarkplatz.Pages
             var admins = await _userManager.GetUsersInRoleAsync("Admin");
             if (admins.Count <= 1)
             {
-                Message = "Der letzte Admin kann nicht entfernt werden.";
+                Meldung = "Der letzte Admin kann nicht entfernt werden.";
                 return RedirectToPage();
             }
 
             await _userManager.RemoveFromRoleAsync(user, "Admin");
             await _userManager.AddToRoleAsync(user, "User");
 
-            Message = $"{user.Email} ist kein Admin mehr.";
+            Meldung = $"{user.Email} ist kein Admin mehr.";
             return RedirectToPage();
         }
 
-        public async Task<IActionResult> OnPostDeleteUserAsync(string id)
+        public async Task<IActionResult> OnPostBenutzerLoeschenAsync(string id)
         {
             var user = await _userManager.FindByIdAsync(id);
             if (user is null) return NotFound();
@@ -70,7 +70,7 @@ namespace AktienMarkplatz.Pages
             // Serverseitiger Schutz, falls jemand die Anfrage manuell abschickt
             if (user.Id == _userManager.GetUserId(User))
             {
-                Message = "Du kannst dich nicht selbst löschen.";
+                Meldung = "Du kannst dich nicht selbst löschen.";
                 return RedirectToPage();
             }
 
@@ -79,28 +79,28 @@ namespace AktienMarkplatz.Pages
                 var admins = await _userManager.GetUsersInRoleAsync("Admin");
                 if (admins.Count <= 1)
                 {
-                    Message = "Der letzte Admin kann nicht gelöscht werden.";
+                    Meldung = "Der letzte Admin kann nicht gelöscht werden.";
                     return RedirectToPage();
                 }
             }
 
             var result = await _userManager.DeleteAsync(user);
 
-            Message = result.Succeeded
+            Meldung = result.Succeeded
                 ? $"{user.Email} wurde gelöscht."
                 : $"Löschen fehlgeschlagen: {string.Join(", ", result.Errors.Select(e => e.Description))}";
 
             return RedirectToPage();
         }
 
-        private async Task LoadUsersAsync()
+        private async Task BenutzerLadenAsync()
         {
             var admins = await _userManager.GetUsersInRoleAsync("Admin");
             var adminIds = admins.Select(a => a.Id).ToHashSet();
 
             var users = await _userManager.Users.OrderBy(u => u.Email).ToListAsync();
-            Users = users
-                .Select(u => new UserRow(u.Id, u.Email ?? u.UserName ?? "-", adminIds.Contains(u.Id)))
+            BenutzerListe = users
+                .Select(u => new BenutzerZeile(u.Id, u.Email ?? u.UserName ?? "-", adminIds.Contains(u.Id)))
                 .ToList();
         }
     }

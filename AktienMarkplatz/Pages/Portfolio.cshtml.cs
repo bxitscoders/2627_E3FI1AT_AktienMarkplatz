@@ -37,7 +37,7 @@ namespace AktienMarkplatz.Pages
             AusgewaehltePosition = Depot.PositionSuchen(symbol ?? "") ?? Depot.Positionen.FirstOrDefault();
 
             if (AusgewaehltePosition != null)
-                Verlauf = await _marktDaten.KursverlaufLaden(AusgewaehltePosition.Symbol, zeitraum);
+                Verlauf = await _marktDaten.KursverlaufLadenAsync(AusgewaehltePosition.Symbol, zeitraum);
         }
     }
 }

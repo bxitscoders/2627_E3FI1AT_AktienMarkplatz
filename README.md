@@ -192,7 +192,7 @@ AktienMarkplatz/
 |---|---|
 | Tamino Schinke | `Tamino.Schinke` / `Tamino Schinke` / `tamino` |
 | Levin Barth | `lebarth` / `Levin` |
-| _Name eintragen_ | `Suti05` / `Suti2005` |
+| Suti | `Suti05` / `Suti2005` |
 
 ---
 
@@ -206,7 +206,6 @@ Weitere Dokumente liegen im Ordner [`AktienMarkplatz/Doku`](AktienMarkplatz/Doku
 | `Screenshots/rm-screenshot.png` | Relationales Modell als Screenshot aus DB Browser for SQLite |
 | `Interface-Struktur.md` | Aufbau der Interfaces und Dependency Injection (MVVM) |
 | `API-Doku.md` | Beschreibung der verwendeten APIs |
-| `Code-Review-und-Verbesserungen.md` | Code-Review (SOLID, Patterns) und Verbesserungsvorschläge |
-| `Projektbewertung_SWProjekt.md` | Bewertungskriterien des Software-Projekts |
+| `Styleguide.md` | Gemeinsame Coding Convention für C#, Razor und CSS |
 
 Im [GitHub-Wiki](https://github.com/bxitscoders/2627_E3FI1AT_AktienMarkplatz/wiki) stehen die Test-Nutzer und die Protokolle der Sprint-Retrospektiven.

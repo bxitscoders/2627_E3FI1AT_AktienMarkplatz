@@ -15,9 +15,9 @@
 
 <section class="settings-bereich">
 
-    @if (!string.IsNullOrEmpty(Model.Message))
+    @if (!string.IsNullOrEmpty(Model.Meldung))
     {
-        <div class="alert alert-info">@Model.Message</div>
+        <div class="alert alert-info">@Model.Meldung</div>
     }
 
     @if (!string.IsNullOrEmpty(Model.Fehler))
@@ -34,8 +34,8 @@
 
         <div class="mb-3">
             <label for="telefon" class="form-label">Telefonnummer</label>
-            <input id="telefon" name="PhoneNumber" type="tel" class="form-control"
-                   value="@Model.PhoneNumber" autocomplete="tel" />
+            <input id="telefon" name="Telefonnummer" type="tel" class="form-control"
+                   value="@Model.Telefonnummer" autocomplete="tel" />
         </div>
 
         <button type="submit" class="btn btn-primary">Änderungen speichern</button>
