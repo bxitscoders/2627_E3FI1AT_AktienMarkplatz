@@ -26,9 +26,10 @@ Schulprojekt (Berufsschule), umgesetzt im Scrum-Prozess.
 
 ## Schnellstart für die Bewertung
 
+Im Repo-Ordner:
+
 ```bash
-git clone <Repo-URL>
-cd AktienMarkplatz/AktienMarkplatz
+cd AktienMarkplatz
 dotnet restore
 dotnet run --launch-profile https
 ```
@@ -68,7 +69,7 @@ Der Admin `admin@aktienmarkplatz.de` wird beim Start der App automatisch angeleg
 ### Mit der Kommandozeile
 
 ```bash
-cd AktienMarkplatz/AktienMarkplatz
+cd AktienMarkplatz                   # im Repo-Ordner in den Projektordner wechseln
 dotnet restore                       # NuGet-Pakete wiederherstellen
 dotnet dev-certs https --trust       # einmalig: Entwicklungszertifikat für HTTPS
 dotnet run --launch-profile https    # App starten
