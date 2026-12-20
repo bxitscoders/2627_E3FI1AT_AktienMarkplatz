@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace AktienMarkplatz.Pages
 {
     // Seite zum Anzeigen von News-Einträgen (zwei pro Reihe, max. 30 Einträge)
-    [Authorize]
+    [Authorize(Roles = "User, Admin")]
     public class NewsModel : PageModel
     {
         private readonly IMarktDatenService _marktDaten;

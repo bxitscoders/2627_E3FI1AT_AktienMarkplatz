@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace AktienMarkplatz.Pages
 {
     // Seite zum Suchen einer Aktie, Anzeigen ihres aktuellen Kurses und Kaufen.
-    [Authorize]
+    [Authorize(Roles = "User, Admin")]
     public class AktienmarktModel : PageModel
     {
         // Feste Auswahl bekannter Aktien fuer die "Groesste Aktien"-Uebersicht.

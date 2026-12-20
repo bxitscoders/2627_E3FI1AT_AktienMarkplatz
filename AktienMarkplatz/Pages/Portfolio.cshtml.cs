@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace AktienMarkplatz.Pages
 {
     // Zeigt die Aktien, die der Benutzer besitzt, und den Kursverlauf einer davon.
-    [Authorize]
+    [Authorize(Roles = "User, Admin")]
     public class PortfolioModel : PageModel
     {
         private readonly IDepotService _depot;
