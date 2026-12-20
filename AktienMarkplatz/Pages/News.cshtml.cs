@@ -1,10 +1,12 @@
 using AktienMarkplatz.API;
 using AktienMarkplatz.API.Massive;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace AktienMarkplatz.Pages
 {
     // Seite zum Anzeigen von News-Einträgen (zwei pro Reihe, max. 30 Einträge)
+    [Authorize]
     public class NewsModel : PageModel
     {
         private readonly IMarktDatenService _marktDaten;

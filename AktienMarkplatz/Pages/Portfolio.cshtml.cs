@@ -2,11 +2,13 @@ using System.Security.Claims;
 using AktienMarkplatz.API;
 using AktienMarkplatz.Classes;
 using AktienMarkplatz.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace AktienMarkplatz.Pages
 {
     // Zeigt die Aktien, die der Benutzer besitzt, und den Kursverlauf einer davon.
+    [Authorize]
     public class PortfolioModel : PageModel
     {
         private readonly IDepotService _depot;
