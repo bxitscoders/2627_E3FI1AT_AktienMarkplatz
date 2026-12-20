@@ -500,12 +500,15 @@ flowchart LR
 
 | Punkt | Beschreibung |
 |---|---|
-| Akteur | Angemeldeter Benutzer mit Rolle `User` |
-| Ziel | Eine bestimmte Anzahl einer Aktie erwerben und in der Datenbank speichern |
-| Vorbedingung | Benutzer ist angemeldet und die Aktiendaten sind verfügbar; das Verrechnungskonto wird bei Bedarf angelegt |
-| Hauptablauf | 1. Benutzer sucht eine Aktie. 2. Das System lädt den aktuellen Kurs über Finnhub. 3. Der Benutzer gibt eine positive Anzahl ein. 4. Das System lädt Kontostand und Depot aus SQLite. 5. Das System prüft Kurs, Anzahl und verfügbares Guthaben. 6. `Depot.Kaufen()` zieht den Kaufbetrag ab und aktualisiert oder erstellt die Position. 7. `DepotService` speichert Konto, Position und Kauftransaktion gemeinsam. 8. Die Seite zeigt eine Erfolgsmeldung und leitet zur Aktienseite zurück. |
-| Alternativablauf | Anzahl ungültig, Kurs nicht verfügbar oder Guthaben nicht ausreichend: Das System zeigt eine konkrete Fehlermeldung und beendet den Vorgang. |
-| Nachbedingung | Verrechnungskonto und Position sind aktualisiert; eine Kauftransaktion ist in `Transaktionen` gespeichert. |
+| **Name** | Aktie kaufen |
+| **Akteur** | Angemeldeter Benutzer; Finnhub-API (liefert den Kurs) |
+| **Ziel** | Der Benutzer kauft eine bestimmte Anzahl Aktien zum aktuellen Kurs. |
+| **Vorbedingung** | Der Benutzer ist angemeldet und hat eine Aktie gesucht. Auf dem Verrechnungskonto liegt Guthaben. |
+| **Auslöser** | Der Benutzer gibt eine Anzahl ein und klickt auf „Kaufen“. |
+| **Hauptablauf** | 1. Das System lädt den **aktuellen Kurs neu** von der API. Der Preis aus dem Formular wird nicht verwendet, damit niemand ihn im Browser verändern kann.<br>2. Das System berechnet den Gesamtpreis (Anzahl × Kurs).<br>3. Das System prüft, ob das Guthaben reicht.<br>4. Der Betrag wird vom Verrechnungskonto abgebucht.<br>5. Die Position im Depot wird angelegt oder erhöht, der Durchschnittskaufpreis wird neu berechnet.<br>6. Eine Kauftransaktion wird erzeugt.<br>7. Konto, Position und Transaktion werden **gemeinsam** gespeichert (ein `SaveChanges`).<br>8. Das System zeigt eine Bestätigung mit dem neuen Kontostand. |
+| **Alternativabläufe** | 3a. Das Guthaben reicht nicht: Das System zeigt an, wie viel fehlt. Es wird nichts gebucht.<br>1a. Die API liefert keinen Kurs (z. B. Anfragelimit): Das System meldet „gerade kein Kurs, später erneut versuchen“.<br>2a. Die Anzahl ist ≤ 0: Das System fordert eine gültige Anzahl an. |
+| **Nachbedingung** | Der Kontostand ist um den Kaufpreis gesunken, die Aktie liegt im Depot, der Kauf ist im Transaktionsverlauf gespeichert. |
+| **Besonderheit** | Nach dem Kauf leitet die Seite um (Post-Redirect-Get). Ein Neuladen im Browser löst dadurch keinen zweiten Kauf aus. |
 
 ### UML-Sequenzdiagramm für den Use Case
 

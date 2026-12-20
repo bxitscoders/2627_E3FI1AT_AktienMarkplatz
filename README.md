@@ -209,6 +209,4 @@ Weitere Dokumente liegen im Ordner [`AktienMarkplatz/Doku`](AktienMarkplatz/Doku
 | `Code-Review-und-Verbesserungen.md` | Code-Review (SOLID, Patterns) und Verbesserungsvorschläge |
 | `Projektbewertung_SWProjekt.md` | Bewertungskriterien des Software-Projekts |
 
-Das UML-Klassendiagramm liegt außerdem unter `AktienMarkplatz/Klassendiagram.cd` (in Visual Studio öffnen).
-
 Im [GitHub-Wiki](https://github.com/bxitscoders/2627_E3FI1AT_AktienMarkplatz/wiki) stehen die Test-Nutzer und die Protokolle der Sprint-Retrospektiven.
