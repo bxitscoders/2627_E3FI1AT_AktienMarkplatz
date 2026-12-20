@@ -46,8 +46,12 @@ Danach im Browser **https://localhost:7280** öffnen und mit dem [Test-Zugang](#
 | E-Mail (Benutzername) | Passwort | Rolle |
 |---|---|---|
 | `SchuleTest123@123` | `!SchuleTest123` | User |
+| `admin@aktienmarkplatz.de` | `Admin123!` | Admin |
+
+Weitere Test-Nutzer stehen im [GitHub-Wiki unter „Test-Nutzer“](https://github.com/bxitscoders/2627_E3FI1AT_AktienMarkplatz/wiki/Test-Nutzer).
 
 Alternativ kann über **Registrieren** ein neues Konto angelegt werden. Neue Benutzer bekommen automatisch die Rolle `User`.
+Der Admin `admin@aktienmarkplatz.de` wird beim Start der App automatisch angelegt, falls er fehlt (`Classes/IdentitaetsSeeder.cs`).
 
 ---
 
@@ -110,15 +114,16 @@ Zum Ansehen der Tabellen eignet sich z. B. [DB Browser for SQLite](https://sqlit
 | Bereich | Funktion | Stand |
 |---|---|---|
 | Login / Registrierung | Anmelden, Abmelden, Registrieren, Passwörter gehasht | fertig |
-| Rollen | `Admin` und `User`, Seiten nur für angemeldete Benutzer | fertig |
+| Rollen | `Admin` und `User`, alle Fachseiten nur für angemeldete Benutzer | fertig |
 | Aktienmarkt | Übersicht großer Aktien, Suche nach Name oder Ticker, aktueller Kurs | fertig |
 | Kursverlauf | Diagramm für 1 Woche, 1 Monat, 6 Monate, 1 Jahr | fertig |
 | News | Aktuelle Börsen-News, sortierbar nach Datum | fertig |
-| Verrechnungskonto | Kontostand anzeigen, Geld einzahlen (Währung: US-Dollar) | fertig |
+| Verrechnungskonto | Kontostand anzeigen, Geld einzahlen und auszahlen (Währung: US-Dollar) | fertig |
 | Kaufen | Aktien zum aktuellen Kurs kaufen, bezahlt vom Verrechnungskonto | fertig |
-| Verkaufen | Logik fertig (`Depot.Verkaufen`), Button fehlt noch | in Arbeit |
-| Portfolio | Eigene Positionen und Depotwert anzeigen | in Arbeit |
-| Einstellungen | Benutzerdaten ändern | in Arbeit |
+| Verkaufen | Eigene Aktien zum aktuellen Kurs verkaufen, Erlös geht aufs Verrechnungskonto | fertig |
+| Portfolio | Eigene Positionen, Einstandswert und Kursverlauf je Aktie anzeigen | fertig |
+| Profil verwalten | Eigene E-Mail-Adresse und Telefonnummer ändern (`DatenVerwalten`) | fertig |
+| Benutzerverwaltung (Admin) | Benutzer auflisten, zum Admin machen oder Admin entziehen, Benutzer löschen (`Settings`) | fertig |
 
 ---
 
@@ -185,10 +190,9 @@ AktienMarkplatz/
 
 | Name | GitHub-Benutzer |
 |---|---|
-| Tamino Schinke | `Tamino.Schinke` / `Tamino Schinke` |
-| _Name eintragen_ | `lebarth` |
+| Tamino Schinke | `Tamino.Schinke` / `Tamino Schinke` / `tamino` |
+| Levin Barth | `lebarth` / `Levin` |
 | _Name eintragen_ | `Suti05` / `Suti2005` |
-| _Name eintragen_ | `Levin` |
 
 ---
 
@@ -196,8 +200,15 @@ AktienMarkplatz/
 
 Weitere Dokumente liegen im Ordner [`AktienMarkplatz/Doku`](AktienMarkplatz/Doku):
 
-- `API-Doku.md`: Beschreibung der verwendeten APIs
-- `Kursdiagramm-Design.md`, `Kursdiagramm-Plan.md`: Planung des Kursdiagramms
-- `projekt-briefing-aktienmarktplatz (1).md`: Projekt-Briefing
+| Datei | Inhalt |
+|---|---|
+| `projektmodellierung.md` | Projektbeschreibung, Technologie-Schema, ERM, RM, UML-Klassendiagramm, Use Cases, Sequenzdiagramm |
+| `Screenshots/rm-screenshot.png` | Relationales Modell als Screenshot aus DB Browser for SQLite |
+| `Interface-Struktur.md` | Aufbau der Interfaces und Dependency Injection (MVVM) |
+| `API-Doku.md` | Beschreibung der verwendeten APIs |
+| `Code-Review-und-Verbesserungen.md` | Code-Review (SOLID, Patterns) und Verbesserungsvorschläge |
+| `Projektbewertung_SWProjekt.md` | Bewertungskriterien des Software-Projekts |
 
-Das UML-Klassendiagramm liegt unter `AktienMarkplatz/Klassendiagram.cd` (in Visual Studio öffnen).
+Das UML-Klassendiagramm liegt außerdem unter `AktienMarkplatz/Klassendiagram.cd` (in Visual Studio öffnen).
+
+Im [GitHub-Wiki](https://github.com/bxitscoders/2627_E3FI1AT_AktienMarkplatz/wiki) stehen die Test-Nutzer und die Protokolle der Sprint-Retrospektiven.
