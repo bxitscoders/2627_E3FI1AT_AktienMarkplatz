@@ -2,7 +2,7 @@
 
 ## 1. Projektbeschreibung
 
-*Autor: Suti*
+*Autor: Fabian Kuhn*
 
 Der Aktienmarktplatz ist eine ASP.NET-Core-Webanwendung mit Razor Pages. Angemeldete Benutzer können Aktien suchen, aktuelle Kurse und Kursverläufe anzeigen, Aktien kaufen und verkaufen, ihr Portfolio einsehen, Geld auf ein persönliches Verrechnungskonto einzahlen oder auszahlen sowie ihre E-Mail-Adresse und Telefonnummer verwalten. Administratoren können zusätzlich Benutzer auflisten, Rollen ändern und Benutzerkonten löschen; Selbstlöschung und das Entfernen des letzten Administrators werden verhindert.
 
