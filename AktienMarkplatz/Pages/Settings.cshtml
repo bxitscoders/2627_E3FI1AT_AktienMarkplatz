@@ -15,9 +15,9 @@
 
 <section class="settings-bereich">
 
-    @if (!string.IsNullOrEmpty(Model.Message))
+    @if (!string.IsNullOrEmpty(Model.Meldung))
     {
-        <div class="alert alert-info">@Model.Message</div>
+        <div class="alert alert-info">@Model.Meldung</div>
     }
 
     <table class="table align-middle">
@@ -29,11 +29,11 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var u in Model.Users)
+            @foreach (var u in Model.BenutzerListe)
             {
                 <tr>
                     <td>@u.Email</td>
-                    <td>@(u.IsAdmin ? "Admin" : "User")</td>
+                    <td>@(u.IstAdmin ? "Admin" : "User")</td>
                     <td>
                         @if (u.Email == currentUserName)
                         {
@@ -42,20 +42,20 @@
                         else
                         {
                             <div class="d-flex gap-2">
-                                @if (u.IsAdmin)
+                                @if (u.IstAdmin)
                                 {
-                                    <form method="post" asp-page-handler="RemoveAdmin" asp-route-id="@u.Id">
+                                    <form method="post" asp-page-handler="AdminEntziehen" asp-route-id="@u.Id">
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Admin entziehen</button>
                                     </form>
                                 }
                                 else
                                 {
-                                    <form method="post" asp-page-handler="MakeAdmin" asp-route-id="@u.Id">
+                                    <form method="post" asp-page-handler="AdminMachen" asp-route-id="@u.Id">
                                         <button type="submit" class="btn btn-sm btn-primary">Zum Admin machen</button>
                                     </form>
                                 }
 
-                                <form method="post" asp-page-handler="DeleteUser" asp-route-id="@u.Id"
+                                <form method="post" asp-page-handler="BenutzerLoeschen" asp-route-id="@u.Id"
                                       onsubmit="return confirm('Benutzer @u.Email wirklich endgültig löschen?');">
                                     <button type="submit" class="btn btn-sm btn-danger">Löschen</button>
                                 </form>

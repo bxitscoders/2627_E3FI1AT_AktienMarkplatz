@@ -1,10 +1,12 @@
 using AktienMarkplatz.API;
 using AktienMarkplatz.API.Massive;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace AktienMarkplatz.Pages
 {
     // Seite zum Anzeigen von News-Einträgen (zwei pro Reihe, max. 30 Einträge)
+    [Authorize(Roles = "User, Admin")]
     public class NewsModel : PageModel
     {
         private readonly IMarktDatenService _marktDaten;
@@ -26,7 +28,7 @@ namespace AktienMarkplatz.Pages
             SelectedOrder = string.IsNullOrWhiteSpace(order) ? "desc" : order;
 
             // Hole bis zu 30 News, mit gewählter Reihenfolge
-            Antwort = await _marktDaten.NewsLaden(30, SelectedOrder);
+            Antwort = await _marktDaten.NewsLadenAsync(30, SelectedOrder);
         }
     }
 }

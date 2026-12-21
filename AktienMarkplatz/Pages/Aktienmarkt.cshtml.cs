@@ -4,12 +4,14 @@ using System.Threading.Tasks;
 using AktienMarkplatz.API;
 using AktienMarkplatz.Classes;
 using AktienMarkplatz.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace AktienMarkplatz.Pages
 {
     // Seite zum Suchen einer Aktie, Anzeigen ihres aktuellen Kurses und Kaufen.
+    [Authorize(Roles = "User, Admin")]
     public class AktienmarktModel : PageModel
     {
         // Feste Auswahl bekannter Aktien fuer die "Groesste Aktien"-Uebersicht.
@@ -62,11 +64,11 @@ namespace AktienMarkplatz.Pages
 
             if (!string.IsNullOrWhiteSpace(symbol))
             {
-                GefundeneAktie = await _aktienDaten.AktieSuchen(symbol);
+                GefundeneAktie = await _aktienDaten.AktieSuchenAsync(symbol);
 
                 if (GefundeneAktie is not null)
                 {
-                    Verlauf = await _marktDaten.KursverlaufLaden(GefundeneAktie.Symbol, zeitraum);
+                    Verlauf = await _marktDaten.KursverlaufLadenAsync(GefundeneAktie.Symbol, zeitraum);
 
                     Kontostand = (await _depot.KontoLadenAsync(UserId)).Kontostand;
                     Depot depot = await _depot.DepotLadenAsync(UserId);
@@ -78,14 +80,14 @@ namespace AktienMarkplatz.Pages
             }
 
             BeispielAktienKurse = await Task.WhenAll(
-                BeispielAktien.Select(beispiel => _aktienDaten.AktieLaden(beispiel.Ticker, beispiel.Name)));
+                BeispielAktien.Select(beispiel => _aktienDaten.AktieLadenAsync(beispiel.Ticker, beispiel.Name)));
         }
 
         // Kauft Aktien. Der Kurs wird hier neu geladen und nicht aus dem Formular genommen,
         // damit niemand den Preis im Browser veraendern kann.
         public async Task<IActionResult> OnPostKaufenAsync(string ticker, string name, int anzahl)
         {
-            Aktie aktie = await _aktienDaten.AktieLaden(ticker, name);
+            Aktie aktie = await _aktienDaten.AktieLadenAsync(ticker, name);
             Verrechnungskonto konto = await _depot.KontoLadenAsync(UserId);
             decimal gesamt = anzahl * (decimal)aktie.AktuellerKurs;
 
@@ -123,7 +125,7 @@ namespace AktienMarkplatz.Pages
         // Verkauft Aktien. Wie beim Kaufen wird der Kurs neu geladen und nicht aus dem Formular genommen.
         public async Task<IActionResult> OnPostVerkaufenAsync(string ticker, string name, int anzahl)
         {
-            Aktie aktie = await _aktienDaten.AktieLaden(ticker, name);
+            Aktie aktie = await _aktienDaten.AktieLadenAsync(ticker, name);
             Verrechnungskonto konto = await _depot.KontoLadenAsync(UserId);
             Depot depot = await _depot.DepotLadenAsync(UserId);
             int imDepot = depot.PositionSuchen(aktie.Symbol)?.Anzahl ?? 0;

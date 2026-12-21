@@ -2,6 +2,8 @@
 
 ## 1. Projektbeschreibung
 
+*Autor: Suti*
+
 Der Aktienmarktplatz ist eine ASP.NET-Core-Webanwendung mit Razor Pages. Angemeldete Benutzer können Aktien suchen, aktuelle Kurse und Kursverläufe anzeigen, Aktien kaufen und verkaufen, ihr Portfolio einsehen, Geld auf ein persönliches Verrechnungskonto einzahlen oder auszahlen sowie ihre E-Mail-Adresse und Telefonnummer verwalten. Administratoren können zusätzlich Benutzer auflisten, Rollen ändern und Benutzerkonten löschen; Selbstlöschung und das Entfernen des letzten Administrators werden verhindert.
 
 Die Anwendung besteht aus drei technischen Bereichen:
@@ -21,6 +23,8 @@ Das Projekt verwendet keine klassische WPF-MVVM-Implementierung. Als technologie
 - `SettingsModel` = nur für die Rolle `Admin` zugängliche Benutzer- und Rollenverwaltung
 
 ## 2. Technologie-Schema
+
+*Autor: Suti*
 
 ```text
 Browser
@@ -63,6 +67,8 @@ Persistierung und externe Daten
 | Entwicklung | Visual Studio 2026, dotnet-ef | Entwicklung, Migration und Build |
 
 ## 3. ERM – Entity-Relationship-Modell
+
+*Autor: Suti*
 
 ### 3.1 Persistiertes Datenmodell (fachliche und Identity-Entitäten)
 
@@ -164,6 +170,8 @@ classDiagram
 ```
 
 ## 4. RM – Relationales Modell
+
+*Autor: Suti*
 
 Das relationale Modell entspricht den EF-Core-Migrationen und umfasst die ASP.NET-Identity-Tabellen sowie die zusätzlich persistierten `Verrechnungskonten`, `Positionen` und `Transaktionen`. Nicht persistiert werden `Aktie`, `Depot`, `Kursverlauf` und `Kurspunkt`; diese werden zur Laufzeit aus gespeicherten Positionen beziehungsweise externen API-Daten aufgebaut.
 
@@ -295,9 +303,13 @@ Die Zuordnung zwischen Benutzern und Rollen wird über die Zwischentabelle `AspN
 
 ### Screenshot aus dem DB-Tool
 
-Öffnen Sie die SQLite-Datenbank in einem DB-Tool (z. B. SQLiteStudio oder DB Browser for SQLite), zeigen Sie die Tabellen und Beziehungen an und speichern Sie den Screenshot als `AktienMarkplatz/Doku/rm-screenshot.png` relativ zum Repository-Stamm. Sobald die Bilddatei vorhanden ist, kann sie hier eingebunden werden. Der Screenshot ist derzeit noch zu ergänzen.
+![Relationales Modell aus DB Browser for SQLite](Screenshots/rm-screenshot.png)
+
+*Datenbank `Data/aktienmarktplatz.db`, geöffnet in DB Browser for SQLite. Primärschlüssel (`Id`) und Fremdschlüssel (`UserId`) sind mit eigenen Symbolen markiert.*
 
 ## 5. UML-Klassendiagramm
+
+*Autor: Suti*
 
 Das Klassendiagramm ist bewusst auf die zentralen Seitenmodelle, Fachklassen, Schnittstellen und Persistenzklassen beschränkt. Es enthält die angemeldete Profilverwaltung, das Admin-PageModel und den Portfolio-Kursverlauf. Einfache Mermaid-Klassennamen sorgen für Kompatibilität mit älteren Markdown-Viewern.
 
@@ -321,13 +333,13 @@ classDiagram
 	}
 	class DatenVerwaltenModel {
 		+OnGetAsync()
-		+OnPostAsync(email, phoneNumber)
+		+OnPostAsync(email, telefonnummer)
 	}
 	class SettingsModel {
 		+OnGetAsync()
-		+OnPostMakeAdminAsync(id)
-		+OnPostRemoveAdminAsync(id)
-		+OnPostDeleteUserAsync(id)
+		+OnPostAdminMachenAsync(id)
+		+OnPostAdminEntziehenAsync(id)
+		+OnPostBenutzerLoeschenAsync(id)
 	}
 
 	class Aktie {
@@ -378,13 +390,13 @@ classDiagram
 
 	class IAktienDatenService {
 		<<interface>>
-		+AktieSuchen(suchbegriff)
-		+AktieLaden(ticker, name)
+		+AktieSuchenAsync(suchbegriff)
+		+AktieLadenAsync(ticker, name)
 	}
 	class IMarktDatenService {
 		<<interface>>
-		+KursverlaufLaden(ticker, zeitraum)
-		+NewsLaden(limit, order)
+		+KursverlaufLadenAsync(ticker, zeitraum)
+		+NewsLadenAsync(limit, order)
 	}
 	class IDepotService {
 		<<interface>>
@@ -443,6 +455,8 @@ classDiagram
 
 ## 6. UML-Use-Case-Diagramm
 
+*Autor: Suti*
+
 Das System bietet Standardfunktionen für angemeldete Benutzer sowie eine separate Benutzerverwaltung für Administratoren.
 
 ```mermaid
@@ -498,14 +512,19 @@ flowchart LR
 
 ## 7. Use-Case „Aktie kaufen“
 
+*Autor: Suti*
+
 | Punkt | Beschreibung |
 |---|---|
-| Akteur | Angemeldeter Benutzer mit Rolle `User` |
-| Ziel | Eine bestimmte Anzahl einer Aktie erwerben und in der Datenbank speichern |
-| Vorbedingung | Benutzer ist angemeldet und die Aktiendaten sind verfügbar; das Verrechnungskonto wird bei Bedarf angelegt |
-| Hauptablauf | 1. Benutzer sucht eine Aktie. 2. Das System lädt den aktuellen Kurs über Finnhub. 3. Der Benutzer gibt eine positive Anzahl ein. 4. Das System lädt Kontostand und Depot aus SQLite. 5. Das System prüft Kurs, Anzahl und verfügbares Guthaben. 6. `Depot.Kaufen()` zieht den Kaufbetrag ab und aktualisiert oder erstellt die Position. 7. `DepotService` speichert Konto, Position und Kauftransaktion gemeinsam. 8. Die Seite zeigt eine Erfolgsmeldung und leitet zur Aktienseite zurück. |
-| Alternativablauf | Anzahl ungültig, Kurs nicht verfügbar oder Guthaben nicht ausreichend: Das System zeigt eine konkrete Fehlermeldung und beendet den Vorgang. |
-| Nachbedingung | Verrechnungskonto und Position sind aktualisiert; eine Kauftransaktion ist in `Transaktionen` gespeichert. |
+| **Name** | Aktie kaufen |
+| **Akteur** | Angemeldeter Benutzer; Finnhub-API (liefert den Kurs) |
+| **Ziel** | Der Benutzer kauft eine bestimmte Anzahl Aktien zum aktuellen Kurs. |
+| **Vorbedingung** | Der Benutzer ist angemeldet und hat eine Aktie gesucht. Auf dem Verrechnungskonto liegt Guthaben. |
+| **Auslöser** | Der Benutzer gibt eine Anzahl ein und klickt auf „Kaufen“. |
+| **Hauptablauf** | 1. Das System lädt den **aktuellen Kurs neu** von der API. Der Preis aus dem Formular wird nicht verwendet, damit niemand ihn im Browser verändern kann.<br>2. Das System berechnet den Gesamtpreis (Anzahl × Kurs).<br>3. Das System prüft, ob das Guthaben reicht.<br>4. Der Betrag wird vom Verrechnungskonto abgebucht.<br>5. Die Position im Depot wird angelegt oder erhöht, der Durchschnittskaufpreis wird neu berechnet.<br>6. Eine Kauftransaktion wird erzeugt.<br>7. Konto, Position und Transaktion werden **gemeinsam** gespeichert (ein `SaveChanges`).<br>8. Das System zeigt eine Bestätigung mit dem neuen Kontostand. |
+| **Alternativabläufe** | 3a. Das Guthaben reicht nicht: Das System zeigt an, wie viel fehlt. Es wird nichts gebucht.<br>1a. Die API liefert keinen Kurs (z. B. Anfragelimit): Das System meldet „gerade kein Kurs, später erneut versuchen“.<br>2a. Die Anzahl ist ≤ 0: Das System fordert eine gültige Anzahl an. |
+| **Nachbedingung** | Der Kontostand ist um den Kaufpreis gesunken, die Aktie liegt im Depot, der Kauf ist im Transaktionsverlauf gespeichert. |
+| **Besonderheit** | Nach dem Kauf leitet die Seite um (Post-Redirect-Get). Ein Neuladen im Browser löst dadurch keinen zweiten Kauf aus. |
 
 ### UML-Sequenzdiagramm für den Use Case
 
@@ -523,11 +542,11 @@ sequenceDiagram
 
 	Benutzer->>View: Aktie suchen
 	View->>Page: OnGetAsync(symbol)
-	Page->>AktieService: AktieSuchen(symbol)
+	Page->>AktieService: AktieSuchenAsync(symbol)
 	AktieService->>Finnhub: HTTP-Aktienabfrage
 	Finnhub-->>AktieService: Aktie und Kurs
 	AktieService-->>Page: Aktie
-	Page->>MarktService: KursverlaufLaden(symbol, zeitraum)
+	Page->>MarktService: KursverlaufLadenAsync(symbol, zeitraum)
 	MarktService->>Massive: HTTP-Kursverlaufsabfrage
 	Massive-->>MarktService: Tageskurse
 	MarktService-->>Page: Kursverlauf
@@ -535,7 +554,7 @@ sequenceDiagram
 
 	Benutzer->>View: Anzahl eingeben und Kaufen
 	View->>Page: OnPostKaufenAsync(ticker, name, anzahl)
-	Page->>AktieService: AktieLaden(ticker, name)
+	Page->>AktieService: AktieLadenAsync(ticker, name)
 	Page->>DepotService: KontoLadenAsync(userId)
 	DepotService->>DB: Konto lesen
 	Page->>DepotService: KaufenAsync(userId, aktie, anzahl)
@@ -548,6 +567,8 @@ sequenceDiagram
 ```
 
 ## 8. Weitere Use-Case-Abläufe
+
+*Autor: Suti*
 
 ### Eigene Profildaten verwalten
 
@@ -571,14 +592,16 @@ Das System lädt alle Positionen des angemeldeten Benutzers über `DepotService.
 
 ### News und Kursverlauf
 
-Die News-Seite ruft `IMarktDatenService.NewsLaden` auf und erhält Daten von Massive. Die Aktienansicht ruft `KursverlaufLaden` für den gewählten Zeitraum auf und zeigt die geladenen Tageskurse als Diagramm.
+Die News-Seite ruft `IMarktDatenService.NewsLadenAsync` auf und erhält Daten von Massive. Die Aktienansicht ruft `KursverlaufLadenAsync` für den gewählten Zeitraum auf und zeigt die geladenen Tageskurse als Diagramm.
 
 ## 9. Technische Abläufe
+
+*Autor: Suti*
 
 - **Anmeldung und Autorisierung:** ASP.NET Core Identity verwaltet Benutzer, Passwörter und Rollen `User` und `Admin`. Bei der Registrierung wird die Rolle `User` zugewiesen. Aktienmarkt- und Depotseiten sind rollenbasiert geschützt; die Settings-Seite ist ausschließlich für `Admin` freigegeben. Der Root-Pfad leitet zur Anmeldung mit Rücksprung zum Aktienmarkt weiter.
 - **Aktiensuche:** `AktienmarktModel.OnGetAsync` ruft über `IAktienDatenService` die `FinnhubVerbindung` auf. Gefundene Aktien werden mit dem aktuellen Kurs ausgestattet.
 - **Kursverlauf:** `AktienmarktModel` ruft über `IMarktDatenService` die `MassiveVerbindung` auf und erstellt ein `Kursverlauf`-Objekt mit Kurspunkten.
-- **News:** `NewsModel.OnGetAsync` ruft `IMarktDatenService.NewsLaden` auf und übergibt die sortierten Daten an die Razor-View.
+- **News:** `NewsModel.OnGetAsync` ruft `IMarktDatenService.NewsLadenAsync` auf und übergibt die sortierten Daten an die Razor-View.
 - **Portfolio:** `PortfolioModel.OnGetAsync` lädt Positionen über `IDepotService.DepotLadenAsync`, erlaubt die Auswahl eines Titels und fordert dessen Kursverlauf an. Die View zeigt Positionen, Einstandswerte und das Kursdiagramm.
 - **Kauf und Verkauf:** `DepotService` lädt Konto und Depot aus EF Core. `Depot` führt die Fachlogik aus. Konto, Position und Transaktion werden in einem gemeinsamen `SaveChangesAsync` gespeichert.
 - **Verrechnungskonto:** `VerrechnungskontoModel` verarbeitet Einzahlungen und Auszahlungen und speichert Änderungen über `IDepotService.KontoSpeichernAsync`.

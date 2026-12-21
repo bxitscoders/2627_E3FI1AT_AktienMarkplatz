@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace AktienMarkplatz.Pages
 {
     // Zeigt den Kontostand des eingeloggten Benutzers und erlaubt Einzahlungen.
-    [Authorize]
+    [Authorize(Roles = "User, Admin")]
     public class VerrechnungskontoModel : PageModel
     {
         private readonly IDepotService _depot;
