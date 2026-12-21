@@ -1,5 +1,7 @@
 # Interface-Struktur (MVVM)
 
+*Autor: Levin Barth*
+
 ## Grundidee
 
 Die Seiten (ViewModels) greifen nie direkt auf eine API oder die Datenbank zu.
