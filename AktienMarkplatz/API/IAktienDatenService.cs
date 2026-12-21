@@ -8,9 +8,9 @@ namespace AktienMarkplatz.API
     public interface IAktienDatenService
     {
         // Sucht zu einem Firmennamen oder Tickersymbol die passende Aktie, null wenn nichts gefunden wurde.
-        Task<Aktie?> AktieSuchen(string suchbegriff);
+        Task<Aktie?> AktieSuchenAsync(string suchbegriff);
 
         // Laedt den aktuellen Kurs zu einem bekannten Ticker.
-        Task<Aktie> AktieLaden(string ticker, string name);
+        Task<Aktie> AktieLadenAsync(string ticker, string name);
     }
 }

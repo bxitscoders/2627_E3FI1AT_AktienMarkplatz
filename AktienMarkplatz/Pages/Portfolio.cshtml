@@ -1,7 +1,5 @@
 @page
-@using Microsoft.AspNetCore.Authorization;
 @model AktienMarkplatz.Pages.PortfolioModel
-@attribute [Authorize(Roles = "User, Admin")]
 @{
     ViewData["Title"] = "Portfolio";
 }
@@ -37,10 +35,13 @@
                 <tbody>
                     @foreach (var position in Model.Depot.Positionen)
                     {
-                        <tr>
+                        @* Klick auf die Aktie zeigt ihren Kursverlauf unter der Tabelle. *@
+                        <tr class="@(position == Model.AusgewaehltePosition ? "positionen__zeile--aktiv" : "")">
                             <td>
-                                <span class="positionen__symbol">@position.Symbol</span>
-                                @position.Name
+                                <a class="positionen__link" asp-route-symbol="@position.Symbol">
+                                    <span class="positionen__symbol">@position.Symbol</span>
+                                    @position.Name
+                                </a>
                             </td>
                             <td>@position.Anzahl</td>
                             <td>@position.DurchschnittlicherKaufpreis.ToString("N2") $</td>
@@ -55,3 +56,8 @@
         </div>
     }
 </section>
+
+@if (Model.Verlauf is not null)
+{
+    <partial name="_Kursdiagramm" model="Model.Verlauf" />
+}

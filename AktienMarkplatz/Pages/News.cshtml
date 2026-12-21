@@ -1,7 +1,5 @@
 @page
-@using Microsoft.AspNetCore.Authorization;
 @model AktienMarkplatz.Pages.NewsModel
-@attribute [Authorize(Roles = "User, Admin")]
 @{
     ViewData["Title"] = "News";
 }
@@ -43,7 +41,7 @@ else
                         }
                         <div class="card-body">
                             <h3 class="card-title"><a href="@items[i].ArticleUrl" target="_blank" rel="noopener">@items[i].Title</a></h3>
-                            <p class="text-muted small">@items[i].Publisher?.Name - @((items[i].PublishedUtc.HasValue) ? items[i].PublishedUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm") : "")</p>
+                            <p class="text-muted small">@items[i].Publisher?.Name - @(items[i].PublishedUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))</p>
                         </div>
                     </div>
                 </div>
@@ -58,7 +56,7 @@ else
                             }
                             <div class="card-body">
                                 <h3 class="card-title"><a href="@items[i + 1].ArticleUrl" target="_blank" rel="noopener">@items[i + 1].Title</a></h3>
-                                <p class="text-muted small">@items[i + 1].Publisher?.Name - @((items[i + 1].PublishedUtc.HasValue) ? items[i + 1].PublishedUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm") : "")</p>
+                                <p class="text-muted small">@items[i + 1].Publisher?.Name - @(items[i + 1].PublishedUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))</p>
                             </div>
                         </div>
                     }

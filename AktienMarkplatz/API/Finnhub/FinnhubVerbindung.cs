@@ -28,7 +28,7 @@ namespace AktienMarkplatz.API.Finnhub
 
         // Sucht zu einem Firmennamen oder Tickersymbol die passende Aktie samt Kurs,
         // z. B. "ServiceNow" -> NOW. Wird nichts gefunden, kommt null zurueck.
-        public async Task<Aktie?> AktieSuchen(string suchbegriff)
+        public async Task<Aktie?> AktieSuchenAsync(string suchbegriff)
         {
             FinnhubSuchTreffer? treffer = await TickerSuchen(suchbegriff);
 
@@ -37,7 +37,7 @@ namespace AktienMarkplatz.API.Finnhub
                 return null;
             }
 
-            return await AktieLaden(treffer.Tickersymbol, treffer.Name ?? treffer.Tickersymbol);
+            return await AktieLadenAsync(treffer.Tickersymbol, treffer.Name ?? treffer.Tickersymbol);
         }
 
         // Sucht zu einem Firmennamen oder Tickersymbol den passenden Suchtreffer.
@@ -69,7 +69,7 @@ namespace AktienMarkplatz.API.Finnhub
 
         // Laedt den aktuellen Kurs zu einem bekannten Ticker. Nur erfolgreich geladene Aktien
         // kommen in den Cache, sonst wird beim naechsten Seitenaufruf erneut geladen.
-        public async Task<Aktie> AktieLaden(string ticker, string name)
+        public async Task<Aktie> AktieLadenAsync(string ticker, string name)
         {
             if (_aktienCache.TryGetValue(ticker, out var eintrag) && DateTime.UtcNow - eintrag.GeladenAm < _cacheDauer)
             {

@@ -1,5 +1,7 @@
 # Interface-Struktur (MVVM)
 
+*Autor: Levin Barth*
+
 ## Grundidee
 
 Die Seiten (ViewModels) greifen nie direkt auf eine API oder die Datenbank zu.
@@ -20,8 +22,8 @@ View (.cshtml)  ->  ViewModel (PageModel)  ->  Interface  ->  Klasse  ->  API / 
 
 | Interface | Ordner | Methoden | Umgesetzt von | Benutzt von |
 |---|---|---|---|---|
-| `IAktienDatenService` | `API/` | `AktieSuchen`, `AktieLaden` | `FinnhubVerbindung` | Aktienmarkt |
-| `IMarktDatenService` | `API/` | `KursverlaufLaden`, `NewsLaden` | `MassiveVerbindung` | Aktienmarkt, News |
+| `IAktienDatenService` | `API/` | `AktieSuchenAsync`, `AktieLadenAsync` | `FinnhubVerbindung` | Aktienmarkt |
+| `IMarktDatenService` | `API/` | `KursverlaufLadenAsync`, `NewsLadenAsync` | `MassiveVerbindung` | Aktienmarkt, News |
 | `IDepotService` | `Services/` | `KontoLadenAsync`, `KontoSpeichernAsync`, `DepotLadenAsync`, `KaufenAsync`, `VerkaufenAsync` | `DepotService` | Verrechnungskonto (später Portfolio, Kaufen/Verkaufen) |
 
 ## Registrierung in `Program.cs`
@@ -48,7 +50,7 @@ public class NewsModel : PageModel
 
     public async Task OnGetAsync(string? order)
     {
-        Antwort = await _marktDaten.NewsLaden(30, order ?? "desc");
+        Antwort = await _marktDaten.NewsLadenAsync(30, order ?? "desc");
     }
 }
 ```

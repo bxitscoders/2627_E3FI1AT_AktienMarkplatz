@@ -63,6 +63,19 @@
   min-width: 640px;
 }
 
+.positionen__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.positionen__link:hover {
+  text-decoration: underline;
+}
+
+.positionen__zeile--aktiv td {
+  background: var(--akzent-tint);
+}
+
 .positionen__symbol {
   font-weight: 500;
   color: var(--akzent);

@@ -27,7 +27,7 @@ namespace AktienMarkplatz.API.Massive
         }
 
         // Holt die aktuellen News. order: "desc" = neueste zuerst, "asc" = aelteste zuerst.
-        public Task<MassiveNewsAntwort?> NewsLaden(int limit = 10, string order = "desc")
+        public Task<MassiveNewsAntwort?> NewsLadenAsync(int limit = 10, string order = "desc")
         {
             limit = Math.Clamp(limit, 1, 100);
 
@@ -42,7 +42,7 @@ namespace AktienMarkplatz.API.Massive
 
         // Laedt die Tageskurse einer Aktie fuer einen Zeitraum ("1W", "1M", "6M", "1J").
         // Klappt das nicht, kommt ein leerer Verlauf zurueck, der nicht gecacht wird.
-        public async Task<Kursverlauf> KursverlaufLaden(string ticker, string? zeitraum)
+        public async Task<Kursverlauf> KursverlaufLadenAsync(string ticker, string? zeitraum)
         {
             var verlauf = new Kursverlauf("Kursverlauf " + ticker, zeitraum);
             string schluessel = ticker + "|" + verlauf.Zeitraum;

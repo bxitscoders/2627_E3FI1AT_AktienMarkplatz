@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace AktienMarkplatz.Pages
 {
     // Zeigt den Kontostand des eingeloggten Benutzers und erlaubt Einzahlungen.
-    [Authorize]
+    [Authorize(Roles = "User, Admin")]
     public class VerrechnungskontoModel : PageModel
     {
         private readonly IDepotService _depot;
@@ -48,7 +48,6 @@ namespace AktienMarkplatz.Pages
                 Meldung = "Bitte einen Betrag größer als 0 eingeben.";
             }
 
-            // Redirect, damit ein Neuladen der Seite nicht nochmal einzahlt.
             return RedirectToPage();
         }
         // Name muss zum Formular passen: asp-page-handler="Auszahlen" ruft OnPostAuszahlenAsync auf.
@@ -67,7 +66,7 @@ namespace AktienMarkplatz.Pages
             }
             else
             {
-                Meldung = $"Nicht genug Geld: Auf dem Konto sind nur {konto.Kontostand:N2} $.";
+                Meldung = $"Nicht genug Geld auf dem Konto $.";
             }
 
             // Redirect, damit ein Neuladen der Seite nicht nochmal auszahlt.

@@ -9,9 +9,9 @@ namespace AktienMarkplatz.API
     public interface IMarktDatenService
     {
         // Laedt die Tageskurse fuer einen Zeitraum ("1W", "1M", "6M", "1J").
-        Task<Kursverlauf> KursverlaufLaden(string ticker, string? zeitraum);
+        Task<Kursverlauf> KursverlaufLadenAsync(string ticker, string? zeitraum);
 
         // order: "desc" = neueste zuerst, "asc" = aelteste zuerst.
-        Task<MassiveNewsAntwort?> NewsLaden(int limit = 10, string order = "desc");
+        Task<MassiveNewsAntwort?> NewsLadenAsync(int limit = 10, string order = "desc");
     }
 }
